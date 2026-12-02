@@ -1,6 +1,9 @@
 # Novidades do PRISMA
 <!-- A seção da versão atual (a de cima) aparece no aviso de atualização dentro do app. -->
 
+## 1.0.6 — TV LG: lista de canais acompanha a seção
+- TV LG: na lista de canais em tela cheia, a coluna de seções rola junto e a seção marcada fica sempre à vista (antes sumia embaixo da tela)
+
 ## 1.0.5 — TV LG: capas preenchem a tela toda
 - TV LG: em Filmes e Séries, depois do ▶ as capas ocupam a largura toda (6 por linha) em vez de ficarem 4 com um espaço vazio à direita
 

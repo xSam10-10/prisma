@@ -8,7 +8,7 @@ Atualizado em: 07/11/2026 (Fase 1 iniciada)
 
 ---
 
-## 0. ESTADO ATUAL — leia primeiro (02/12/2026 · versão 1.0.5)
+## 0. ESTADO ATUAL — leia primeiro (02/12/2026 · versão 1.0.6)
 
 **O que é:** PRISMA, player de IPTV pessoal do Samuel (lista Goldcard, Xtream em `http://lvbxsmart.xyz` — usuário/senha só com o Samuel, **nunca** gravar credenciais no repositório). Roda em: Windows (Electron), TV LG OLED55B7P (webOS 3.5 / Chrome 38), Android/Google TV (Capacitor), Roku (app básico, 0.30.0) e navegador.
 
@@ -26,7 +26,7 @@ Atualizado em: 07/11/2026 (Fase 1 iniciada)
 
 **Tops (0.18.0):** dados em `prisma-tops.json`, gerado pelo workflow `tops.yml` (4×/dia, `scripts/tops/build-tops.mjs`, secret `TMDB_KEY`) e publicado na Release pré-lançamento `tops`; o app baixa de `releases/download/tops/` (pref `topsFeed` para testes). Ver 10t.
 
-**Histórico de versões:** seções 10b–10bp (0.10.0 → 1.0.5). **Pendências atuais: `docs/PENDENCIAS.md`** (substitui as listas antigas das seções 10g e 11).
+**Histórico de versões:** seções 10b–10bq (0.10.0 → 1.0.6). **Pendências atuais: `docs/PENDENCIAS.md`** (substitui as listas antigas das seções 10g e 11).
 
 **Migração de conta (09/11):** o projeto pode continuar em outra conta do Claude seguindo `docs/MIGRAR-CONTA.md`.
 
@@ -674,6 +674,9 @@ Referência: vídeo enviado pelo usuário (app de IPTV com barra de receptor e P
 - **Player:** no webOS o nativo vem primeiro (o JS disputava a CPU com a tela; nativo toca 1920p).
 - **Início:** abrir nele somava 4–10 s de travadas no 1º minuto; a TV abre no Ao vivo (`App.tsx`), Início continua a um toque. Remover de vez se o Samuel pedir.
 - Medido na B7: Goldcard 31 s; reabrir 16 s; lag no 1º minuto 0,9 s (antes 55 s); Filmes 1ª visita 3,3 s / volta 0,7 s; Séries 1,1 s / 0,45 s; espaço 12 MB. Macaco 6 min / 405 teclas: sem reiniciar, 0 erros, foco nunca perdido.
+
+## 10bq. Versão 1.0.6 — coluna de seções da lista em tela cheia (02/12)
+- Vídeo do Samuel: na B7, na lista de canais por cima do vídeo (`FullList`), descendo pelas seções a marcada sumia embaixo. Medido via CDP: `.flist-rail` 720 px, `.flist-rail-in` 2.398 px (52 seções) — no Chrome 38 `height:100%` dentro de item flex esticado vira auto, então nunca rolava. Correção em `styles.css`: `.flist-rail { position: relative }` e `.flist-rail-in` absoluta (top/bottom 0). Conferido na B7 (até ADULTOS +18 e de volta), no PC e no celular (375×812, coluna aberta). Roku não tem essa tela.
 
 ## 10bp. Versão 1.0.5 — grade larga na TV LG (02/12)
 - Vídeo do Samuel: na B7, depois do ▶ a coluna saía mas a grade ficava com 4 capas e um vazio à direita. Chrome 38 não tem `ResizeObserver` e a janela não muda de tamanho, então `VirtualGrid` não remedia. Agora um `useLayoutEffect` sem dependências confere `clientWidth/clientHeight` a cada desenho e atualiza o tamanho se mudou. Medido na B7: 800 px / 4 capas → 1152 px / 6 capas (Filmes e Séries); ◀ volta a 4.

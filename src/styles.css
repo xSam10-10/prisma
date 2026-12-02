@@ -1704,3 +1704,9 @@ html.lite .feat-art { position: absolute; top: 0; left: 0; right: 0; bottom: 0; 
 .cats { -webkit-transition: -webkit-transform 0.2s ease, opacity 0.2s ease; transition: transform 0.2s ease, opacity 0.2s ease; }
 .cats.cats-away { -webkit-transform: translateX(-120%); transform: translateX(-120%); opacity: 0; pointer-events: none; }
 html.lite .cats { -webkit-transition: none; transition: none; }
+
+/* Lista em tela cheia: a coluna de seções rola até a seção marcada (1.0.6). No Chrome 38 da TV,
+   height:100% dentro de um item esticado vira "auto" (2.398 px para 52 seções numa tela de 720)
+   e a coluna nunca rolava. Presa por posição absoluta, ela tem a altura da tela em todo navegador. */
+.flist-rail { position: relative; }
+.flist-rail-in { position: absolute; top: 0; left: 0; right: 0; bottom: 0; height: auto; }
