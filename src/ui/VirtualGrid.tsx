@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type ReactNode } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { KEY, dirOf, focusEl, isEnter } from './nav';
 
 // Grade de capas que só desenha as fileiras visíveis (milhares de títulos).
@@ -46,6 +46,16 @@ function GridInner<T>({ items, index, onIndex, onPick, render, minCellW, ratio, 
       window.removeEventListener('resize', measure);
     };
   }, []);
+
+  // TV LG (Chrome 38) não tem ResizeObserver: a grade alarga quando a coluna de categorias sai
+  // (1.0.4) e ficava com as colunas antigas. Confere o tamanho a cada desenho (leitura barata).
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const w = el.clientWidth || 800;
+    const h = el.clientHeight || 500;
+    if (w !== size.w || h !== size.h) setSize({ w, h });
+  });
 
   const pad = 10; // folga para o card em foco crescer
   const inner = size.w - pad * 2;

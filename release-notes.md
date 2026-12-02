@@ -1,6 +1,9 @@
 # Novidades do PRISMA
 <!-- A seção da versão atual (a de cima) aparece no aviso de atualização dentro do app. -->
 
+## 1.0.5 — TV LG: capas preenchem a tela toda
+- TV LG: em Filmes e Séries, depois do ▶ as capas ocupam a largura toda (6 por linha) em vez de ficarem 4 com um espaço vazio à direita
+
 ## 1.0.4 — Filmes e Séries com as capas na tela toda
 - Filmes e Séries: ao apertar ▶ (seta direita no computador) a coluna de categorias sai e as capas ocupam a tela toda; ◀ na primeira coluna traz as categorias de volta
 - Vale no Windows, na TV LG e no Android; no Roku, a lista de títulos de Filmes e Séries passa a ocupar a largura toda
