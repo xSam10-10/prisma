@@ -1,4 +1,4 @@
-import { rememberSource } from './core/sources';
+import { rememberSource, savedSources } from './core/sources';
 import { applyParental, onParental, parentalVersion } from './core/parental';
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { setBaseTheme, themeById } from './ui/themes';
@@ -281,6 +281,17 @@ export function App() {
             setFull(true);
           }
         }
+      } else if (LITE && savedSources()[0]) {
+        // TV LG: a lista guardada sumiu (pouco espaço; a TV pode apagar os dados
+        // do app), mas a conta continua salva: baixa de novo sozinho em vez de
+        // pedir para adicionar a lista outra vez.
+        const src = savedSources()[0];
+        console.warn('[PRISMA] lista guardada não encontrada; baixando de novo');
+        setPhase('boot');
+        submitSource(src).catch((e) => {
+          setBootError(e instanceof SourceError ? e : null);
+          setPhase('add');
+        });
       } else setPhase('add');
     });
   }, [phase === 'who']); // eslint-disable-line react-hooks/exhaustive-deps

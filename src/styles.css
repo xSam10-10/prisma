@@ -1686,3 +1686,15 @@ html.lite .scroll-y:not(.cats) > * { -webkit-transform: translateZ(0); transform
    (ambient) nem o brilho por horário — e menos para desenhar a cada quadro. */
 html.lite .stage, html.lite body { background: #000 !important; }
 html.lite .ambient, html.lite .hero-glow { display: none !important; }
+/* Chrome 38 (TV LG) não tem o "min-height: auto" dos itens flex: numa coluna de
+   altura fixa (a rolagem do Início) cada seção encolhia até 0 de altura e as
+   fileiras ficavam todas desenhadas umas por cima das outras (1.0.3, medido na
+   B7: 14 seções com 0 px). Os itens das colunas que rolam não encolhem. */
+html.lite .scroll-y > *, html.lite .tile-ini, html.lite .btn, html.lite .cats-tools { -webkit-flex-shrink: 0; flex-shrink: 0; }
+/* Chrome 38 desenha <button> com uma caixa interna que não estica: com
+   align-items: flex-start (cartões do Início) as capas sem largura fixa ficavam
+   com 0 px e o cartão aparecia preto (Destaque, Chegando esta semana, Hoje à
+   noite, Coleções). Esticar resolve; o Destaque grande ocupa o botão inteiro. */
+html.lite button.tile { -webkit-align-items: stretch !important; align-items: stretch !important; }
+html.lite .feat-card { position: relative; }
+html.lite .feat-art { position: absolute; top: 0; left: 0; right: 0; bottom: 0; width: auto; height: auto; }

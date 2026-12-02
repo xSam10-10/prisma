@@ -1,6 +1,12 @@
 # Novidades do PRISMA
 <!-- A seção da versão atual (a de cima) aparece no aviso de atualização dentro do app. -->
 
+## 1.0.3 — TV LG: Início arrumado e lista que não some
+- TV LG: o Início não fica mais com as fileiras desenhadas umas por cima das outras
+- TV LG: os cartões de Destaque da semana, Chegando esta semana, Hoje à noite e Coleções voltam a mostrar as capas (apareciam pretos)
+- TV LG: em Ao vivo, o botão "+ Nova seção" não cobre mais a primeira categoria
+- TV LG: a lista da Goldcard não some mais depois de uma atualização; se faltar, o app baixa de novo sozinho com a conta salva
+
 ## 1.0.2 — TV LG mais leve e fluida
 - TV LG: setas respondem em 0,1 a 0,2 s em todas as abas (no Início chegavam a 5 s) e o primeiro minuto depois de abrir não trava mais
 - TV LG: entrar com a Goldcard leva cerca de 30 s (antes ~2 min) e o app abre direto no Ao vivo

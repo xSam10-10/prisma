@@ -2,7 +2,7 @@ import { detectXtreamFromUrl, parseM3U } from './m3u';
 import { cleanLabel } from './logos';
 import { isBackupOf, parseEpisodeName, sameChannelKey, simplifyGroups, simplifyName } from './names';
 import { fetchText } from './net';
-import { idbDel, idbGet, idbRebuild, idbTrySet } from './storage';
+import { idbDel, idbGet, idbRebuild, idbTrySet, storageRoom } from './storage';
 import { LITE } from './platform';
 import { isPacked, packPlaylist, unpackPlaylist, type PackedPlaylist } from './packlist';
 import { SourceError, type Category, type Channel, type ItemKind, type Playlist, type SourceConfig } from './types';
@@ -155,6 +155,23 @@ export async function savePlaylist(p: Playlist): Promise<void> {
   console.info('[PRISMA] banco recriado; lista', ok ? 'gravada' : 'NÃO gravada', 'em', Date.now() - t0, 'ms');
 }
 
+/**
+ * TV LG: a lista guardada ocupa ~14 MB dos ~22 MB do app e o espaço do que é
+ * apagado só volta quando o app fecha. Regravar a mesma lista (depois de uma
+ * atualização do app) não cabe junto com a antiga e, na 1.0.2, recriar o banco
+ * fazia a lista sumir. Só regrava se couber; senão fica arrumada só na memória
+ * e a cópia guardada continua valendo.
+ */
+const RESAVE_ROOM = 16 * 1024 * 1024;
+async function resaveIfRoom(p: Playlist): Promise<void> {
+  const room = await storageRoom();
+  if (room < RESAVE_ROOM) {
+    console.info('[PRISMA] lista arrumada só na memória (pouco espaço:', Math.round(room / 1048576), 'MB livres)');
+    return;
+  }
+  await savePlaylist(p).catch(() => {});
+}
+
 export async function loadSavedPlaylist(): Promise<Playlist | undefined> {
   const raw = await idbGet<Playlist | PackedPlaylist>(PLAYLIST_KEY);
   if (!raw) return undefined;
@@ -163,11 +180,12 @@ export async function loadSavedPlaylist(): Promise<Playlist | undefined> {
   // atualização do app (regras novas); na TV LG isso tirava ~18% da abertura.
   if (p.tidied === VERSION) {
     // TV LG com a lista ainda no formato antigo (grande): regrava compacta.
-    if (LITE && !isPacked(raw)) void savePlaylist(p).catch(() => {});
+    if (LITE && !isPacked(raw)) void resaveIfRoom(p);
     return p;
   }
   const t = tidyPlaylist(p);
-  void savePlaylist(t).catch(() => {});
+  if (LITE) void resaveIfRoom(t);
+  else void savePlaylist(t).catch(() => {});
   return t;
 }
 
