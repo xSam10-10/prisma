@@ -677,6 +677,7 @@ Referência: vídeo enviado pelo usuário (app de IPTV com barra de receptor e P
 
 ## 10bp. Versão 1.0.5 — grade larga na TV LG (02/12)
 - Vídeo do Samuel: na B7, depois do ▶ a coluna saía mas a grade ficava com 4 capas e um vazio à direita. Chrome 38 não tem `ResizeObserver` e a janela não muda de tamanho, então `VirtualGrid` não remedia. Agora um `useLayoutEffect` sem dependências confere `clientWidth/clientHeight` a cada desenho e atualiza o tamanho se mudou. Medido na B7: 800 px / 4 capas → 1152 px / 6 capas (Filmes e Séries); ◀ volta a 4.
+- Publicada na Release `v2026.12.02-2203`; ipk oficial instalado na B7 e conferido em Filmes (6 capas por linha).
 - Teste no PC com o painel do navegador oculto: a página sem foco não dispara `focusin`; simular com `dispatchEvent(new FocusEvent('focusin'))`.
 
 ## 10bo. Versão 1.0.4 — capas na tela toda em Filmes e Séries (02/12)
