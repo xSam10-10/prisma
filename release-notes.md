@@ -1,6 +1,10 @@
 # Novidades do PRISMA
 <!-- A seção da versão atual (a de cima) aparece no aviso de atualização dentro do app. -->
 
+## 1.0.4 — Filmes e Séries com as capas na tela toda
+- Filmes e Séries: ao apertar ▶ (seta direita no computador) a coluna de categorias sai e as capas ocupam a tela toda; ◀ na primeira coluna traz as categorias de volta
+- Vale no Windows, na TV LG e no Android; no Roku, a lista de títulos de Filmes e Séries passa a ocupar a largura toda
+
 ## 1.0.3 — TV LG: Início arrumado e lista que não some
 - TV LG: o Início não fica mais com as fileiras desenhadas umas por cima das outras
 - TV LG: os cartões de Destaque da semana, Chegando esta semana, Hoje à noite e Coleções voltam a mostrar as capas (apareciam pretos)

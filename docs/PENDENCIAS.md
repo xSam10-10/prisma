@@ -1,4 +1,4 @@
-# PRISMA — Melhorias pendentes (atualizado em 02/12/2026, versão 1.0.3)
+# PRISMA — Melhorias pendentes (atualizado em 02/12/2026, versão 1.0.4)
 
 Números = os da lista original de sugestões (seções A–D). Prioridade combinada com o Samuel:
 **[1º]** fazer primeiro · **[Depois]** · **[Grande]** projeto maior · **[Talvez]** talvez não valha · **[Sem prior.]** sem prioridade definida.
@@ -48,6 +48,7 @@ Itens conferidos no código em 10/11: "parcial" = já existe uma parte. Organiza
 
 ## Depende do Samuel
 - **0.34.4:** filmes e séries mostram Dublado/Legendado na capa e no detalhe; conferir se algum legendado aparece como Dublado (na Goldcard, sem marca = dublado) e mandar o nome. Em Jogos, o cartão da F1 em foco cabe na tela.
+- **1.0.4:** Filmes e Séries: conferir no controle da TV o ▶ que esconde as categorias e o ◀ que as traz de volta; no Roku, ver a lista de títulos larga.
 - **1.0.3:** TV LG: conferir o Início inteiro e Ao vivo; mandar os próximos pontos da TV. Ainda: setinha de ANO/ÁUDIO aparece como quadrado (fonte da TV) e 3 capas genéricas no Top 10 da semana.
 - **1.0.2:** TV LG: usar no dia a dia e contar se alguma aba ainda trava; trocar de canal em tela cheia (no teste daqui as setas não trocaram, não conferido). Dizer se quer tirar a aba Início da TV.
 - **1.0.1:** TV LG: a primeira carga termina sozinha (conferido na 1.0.2).

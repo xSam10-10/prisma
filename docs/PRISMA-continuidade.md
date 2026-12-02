@@ -8,7 +8,7 @@ Atualizado em: 07/11/2026 (Fase 1 iniciada)
 
 ---
 
-## 0. ESTADO ATUAL — leia primeiro (02/12/2026 · versão 1.0.3)
+## 0. ESTADO ATUAL — leia primeiro (02/12/2026 · versão 1.0.4)
 
 **O que é:** PRISMA, player de IPTV pessoal do Samuel (lista Goldcard, Xtream em `http://lvbxsmart.xyz` — usuário/senha só com o Samuel, **nunca** gravar credenciais no repositório). Roda em: Windows (Electron), TV LG OLED55B7P (webOS 3.5 / Chrome 38), Android/Google TV (Capacitor), Roku (app básico, 0.30.0) e navegador.
 
@@ -26,7 +26,7 @@ Atualizado em: 07/11/2026 (Fase 1 iniciada)
 
 **Tops (0.18.0):** dados em `prisma-tops.json`, gerado pelo workflow `tops.yml` (4×/dia, `scripts/tops/build-tops.mjs`, secret `TMDB_KEY`) e publicado na Release pré-lançamento `tops`; o app baixa de `releases/download/tops/` (pref `topsFeed` para testes). Ver 10t.
 
-**Histórico de versões:** seções 10b–10bn (0.10.0 → 1.0.3). **Pendências atuais: `docs/PENDENCIAS.md`** (substitui as listas antigas das seções 10g e 11).
+**Histórico de versões:** seções 10b–10bo (0.10.0 → 1.0.4). **Pendências atuais: `docs/PENDENCIAS.md`** (substitui as listas antigas das seções 10g e 11).
 
 **Migração de conta (09/11):** o projeto pode continuar em outra conta do Claude seguindo `docs/MIGRAR-CONTA.md`.
 
@@ -674,6 +674,12 @@ Referência: vídeo enviado pelo usuário (app de IPTV com barra de receptor e P
 - **Player:** no webOS o nativo vem primeiro (o JS disputava a CPU com a tela; nativo toca 1920p).
 - **Início:** abrir nele somava 4–10 s de travadas no 1º minuto; a TV abre no Ao vivo (`App.tsx`), Início continua a um toque. Remover de vez se o Samuel pedir.
 - Medido na B7: Goldcard 31 s; reabrir 16 s; lag no 1º minuto 0,9 s (antes 55 s); Filmes 1ª visita 3,3 s / volta 0,7 s; Séries 1,1 s / 0,45 s; espaço 12 MB. Macaco 6 min / 405 teclas: sem reiniciar, 0 erros, foco nunca perdido.
+
+## 10bo. Versão 1.0.4 — capas na tela toda em Filmes e Séries (02/12)
+- Pedido do Samuel (vídeo de outro app): na coluna de categorias, ▶ leva às capas e a coluna sai; a grade ocupa a largura toda (no PC 5 → 6 capas por linha). Vale para todas as versões.
+- `Vod.tsx`: estado `wide` (só no layout "Todos" com coluna; não no celular, Top ou streaming). Um `focusin` na janela marca a zona: entrar na `.vgrid` vindo da coluna ou de cima (busca, chips) com `html.kbd` → `wide`; foco na coluna ou em qualquer coisa de cima → volta. Abrir a aba (foco automático na grade) não esconde; detalhe/diálogos (`[data-nav-scope]`) não mexem, então fechar um título mantém a grade larga. ▶ na coluna vai direto para a grade (`onKeyDown` com `kbd`), para não depender da posição durante a animação. A coluna fica na página com `transform: translateX(-120%)` (`.cats-away`): ◀ na 1ª coluna da grade a acha pela navegação espacial e entra na categoria ativa. Na TV (lite) sem animação.
+- Roku (`MainScene.brs`): `focusItems()`/`syncWide()`: com o foco nos títulos de Filmes/Séries, menu e categorias ficam invisíveis e a lista vai para x=80 com 1520 px.
+- Conferido no PC e na B7 via CDP (▶, ◀, ▼▼▶, abrir/fechar título, ▲ até a busca). Roku não testado em aparelho.
 
 ## 10bn. Versão 1.0.3 — Início na TV LG e lista que sumia (02/12)
 - Foto do Samuel: Início da TV com todas as fileiras sobrepostas. Medido via CDP: as 14 seções da coluna `.scroll-y` com 0 px. Chrome 38 não tem `min-height: auto` em itens flex → numa coluna de altura fixa os itens encolhem até 0. Correção (html.lite): `.scroll-y > *, .tile-ini, .btn, .cats-tools { flex-shrink: 0 }`. As medições de setas do Início na 1.0.2 (0,09 s) foram com tudo esmagado; refeitas: 0,25 s de mediana logo ao abrir (pior 1,6 s), 0,09 s depois (pior 0,3 s).

@@ -44,7 +44,7 @@ sub init()
     else if m.server = "" or m.user = "" or m.pass = ""
         askLogin(0)
     else
-        m.menu.setFocus(true)
+        m.menu.setFocus(true) : syncWide()
         say("Lista: " + m.server)
     end if
 end sub
@@ -142,7 +142,7 @@ sub onLoginButton()
     if d = invalid then return
     if d.buttonSelected = 1
         d.close = true
-        if m.server = "" then askLogin(0) else m.menu.setFocus(true)
+        if m.server = "" then askLogin(0) else m.menu.setFocus(true) : syncWide()
         return
     end if
     v = d.text.Trim()
@@ -214,7 +214,7 @@ sub onLoaded()
         m.goldTrying = false
         m.goldIdx = 0
         say("Conectado: " + m.server)
-        m.menu.setFocus(true)
+        m.menu.setFocus(true) : syncWide()
     else if r.kind = "cats"
         m.catList = []
         names = []
@@ -229,7 +229,7 @@ sub onLoaded()
         m.art.uri = ""
         say(names.Count().ToStr() + " categorias")
         m.level = "cats"
-        m.cats.setFocus(true)
+        m.cats.setFocus(true) : syncWide()
     else if r.kind = "items"
         m.itemList = []
         names = []
@@ -245,12 +245,12 @@ sub onLoaded()
         if names.Count() = 0
             say("Nenhum título nesta categoria.")
             m.level = "cats"
-            m.cats.setFocus(true)
+            m.cats.setFocus(true) : syncWide()
             return
         end if
         say(names.Count().ToStr() + " títulos · OK para assistir · Voltar volta")
         m.level = "items"
-        m.items.setFocus(true)
+        focusItems()
     else if r.kind = "series"
         m.episodes = []
         names = []
@@ -268,7 +268,7 @@ sub onLoaded()
         m.items.content = listOf(names)
         say(names.Count().ToStr() + " episódios")
         m.level = "episodes"
-        m.items.setFocus(true)
+        focusItems()
     end if
 end sub
 
@@ -377,7 +377,7 @@ end sub
 sub stopVideo()
     m.video.control = "stop"
     m.video.visible = false
-    m.items.setFocus(true)
+    focusItems()
 end sub
 
 sub onVideoState()
@@ -409,17 +409,17 @@ function onKeyEvent(key as string, press as boolean) as boolean
             m.items.jumpToItem = m.seriesFocus
             m.crumb.text = m.secName + "  ›  " + m.catName
             say(m.seriesNames.Count().ToStr() + " títulos · OK para assistir · Voltar volta")
-            m.items.setFocus(true)
+            focusItems()
             return true
         else if m.level = "items"
             m.level = "cats"
             m.crumb.text = m.secName
-            m.cats.setFocus(true)
+            m.cats.setFocus(true) : syncWide()
             return true
         else if m.level = "cats"
             m.level = "menu"
             m.crumb.text = ""
-            m.menu.setFocus(true)
+            m.menu.setFocus(true) : syncWide()
             return true
         end if
         return false
@@ -427,23 +427,45 @@ function onKeyEvent(key as string, press as boolean) as boolean
     if key = "left"
         if m.items.hasFocus()
             m.level = "cats"
-            m.cats.setFocus(true)
+            m.cats.setFocus(true) : syncWide()
             return true
         else if m.cats.hasFocus()
             m.level = "menu"
-            m.menu.setFocus(true)
+            m.menu.setFocus(true) : syncWide()
             return true
         end if
     else if key = "right"
         if m.menu.hasFocus() and m.cats.content <> invalid and m.cats.content.getChildCount() > 0
             m.level = "cats"
-            m.cats.setFocus(true)
+            m.cats.setFocus(true) : syncWide()
             return true
         else if m.cats.hasFocus() and m.items.content <> invalid and m.items.content.getChildCount() > 0
             m.level = "items"
-            m.items.setFocus(true)
+            focusItems()
             return true
         end if
     end if
     return false
 end function
+
+' ------------------------------------------------------------ Títulos em tela cheia
+' Filmes e Séries (02/12/2026): com o foco nos títulos, o menu e as categorias saem
+' e a lista de títulos ocupa a largura toda. ◀ ou Voltar trazem as categorias de volta.
+
+sub focusItems()
+    m.items.setFocus(true)
+    syncWide()
+end sub
+
+sub syncWide()
+    wide = m.items.hasFocus() and (m.section = "vod" or m.section = "series")
+    m.menu.visible = not wide
+    m.cats.visible = not wide
+    if wide
+        m.items.translation = [80, 190]
+        m.items.itemSize = [1520, 62]
+    else
+        m.items.translation = [1020, 190]
+        m.items.itemSize = [600, 62]
+    end if
+end sub

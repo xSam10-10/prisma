@@ -1698,3 +1698,9 @@ html.lite .scroll-y > *, html.lite .tile-ini, html.lite .btn, html.lite .cats-to
 html.lite button.tile { -webkit-align-items: stretch !important; align-items: stretch !important; }
 html.lite .feat-card { position: relative; }
 html.lite .feat-art { position: absolute; top: 0; left: 0; right: 0; bottom: 0; width: auto; height: auto; }
+
+/* Filmes/Séries: coluna de categorias some quando o foco vai para as capas (02/12/2026).
+   Fica na página (fora da tela) para ◀ na 1ª coluna da grade achá-la de novo. */
+.cats { -webkit-transition: -webkit-transform 0.2s ease, opacity 0.2s ease; transition: transform 0.2s ease, opacity 0.2s ease; }
+.cats.cats-away { -webkit-transform: translateX(-120%); transform: translateX(-120%); opacity: 0; pointer-events: none; }
+html.lite .cats { -webkit-transition: none; transition: none; }

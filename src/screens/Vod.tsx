@@ -9,7 +9,7 @@ import { Symbol, colorFor, initials, rgba } from '../ui/bits';
 import { PreviewBackdrop, SkeletonRow, TitleLogo, badgesOf, setPreview } from '../ui/premium';
 import { Carousel } from '../ui/Carousel';
 import { useLayout } from '../ui/layout';
-import { focusEl, focusFirst, pushBack } from '../ui/nav';
+import { dirOf, focusEl, focusFirst, pushBack } from '../ui/nav';
 import { VirtualGrid, type VirtualGridHandle } from '../ui/VirtualGrid';
 import { VirtualList } from '../ui/VirtualList';
 import { VoiceButton, voiceSupported } from '../ui/Voice';
@@ -359,6 +359,34 @@ export function VodScreen({ playlist, tab, onPlay }: { playlist: Playlist; tab: 
   };
 
   useEffect(() => setIndex(0), [stream, cat, q, sort, yearF, langF, actress, studio]);
+  // Capas em tela cheia (02/12/2026): no controle/teclado, entrar na grade vindo da coluna de
+  // categorias (ou da busca e dos botões de cima) esconde a coluna e a grade ocupa a largura toda.
+  // ◀ na 1ª coluna (ou ▲ na 1ª fileira) traz a coluna de volta. Abrir a aba não esconde nada.
+  const catsRef = useRef<HTMLDivElement>(null);
+  const [wide, setWide] = useState(false);
+  const hasLeft = !mobile && !noLeft;
+  useEffect(() => {
+    setWide(false);
+    if (!hasLeft) return;
+    let zone = '';
+    const onIn = (e: FocusEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (!t || !t.closest) return;
+      if (t.closest('[data-nav-scope]')) return; // detalhe, diálogos: não mexe
+      if (catsRef.current && catsRef.current.contains(t)) {
+        zone = 'cats';
+        setWide(false);
+      } else if (t.classList.contains('vgrid')) {
+        if (zone && document.documentElement.classList.contains('kbd')) setWide(true);
+        zone = 'grid';
+      } else {
+        zone = 'top';
+        setWide(false);
+      }
+    };
+    window.addEventListener('focusin', onIn);
+    return () => window.removeEventListener('focusin', onIn);
+  }, [tab, hasLeft]);
   useEffect(() => {
     requestAnimationFrame(() => gridRef.current?.focus());
   }, [tab]);
@@ -470,7 +498,7 @@ export function VodScreen({ playlist, tab, onPlay }: { playlist: Playlist; tab: 
       )}
 
       {!mobile && !noLeft && (
-        <div className="scroll-y cats" data-nav-group="" data-nav-stop="left" style={{ position: 'absolute', left: L.px, top: top + streamRowH + 12, bottom: L.bottom, width: catW, padding: '3px 10px 3px 3px' }}>
+        <div ref={catsRef} className={'scroll-y cats' + (wide ? ' cats-away' : '')} data-nav-group="" data-nav-stop="left" onKeyDown={(e) => { if (dirOf(e) === 'right') { e.preventDefault(); document.documentElement.classList.add('kbd'); gridRef.current?.focus(); } }} style={{ position: 'absolute', left: L.px, top: top + streamRowH + 12, bottom: L.bottom, width: catW, padding: '3px 10px 3px 3px' }}>
           <button className={'cat' + (!cat ? ' on' : '')} data-nav="" data-nav-active={!cat ? '' : undefined} onFocus={() => { if (cat) { setCat(''); setQuery(''); } }} onClick={() => { setCat(''); setQuery(''); gridRef.current?.focus(); }}>
             <span className="cat-name">Todos</span>
             <span className="cat-count">{inStream.length.toLocaleString('pt-BR')}</span>
@@ -484,7 +512,7 @@ export function VodScreen({ playlist, tab, onPlay }: { playlist: Playlist; tab: 
         </div>
       )}
 
-      <div style={{ position: 'absolute', left: L.px + (mobile || noLeft ? 0 : catW + 18), right: L.px, top: top + streamRowH + 12, bottom: L.bottom, display: 'flex', flexDirection: 'column' }}>
+      <div style={{ position: 'absolute', left: L.px + (mobile || noLeft || wide ? 0 : catW + 18), right: L.px, top: top + streamRowH + 12, bottom: L.bottom, display: 'flex', flexDirection: 'column' }}>
         <div className="vod-tools">
           <div className="live-search" style={{ flexGrow: 1 }}>
             <span className="ic" aria-hidden="true">
