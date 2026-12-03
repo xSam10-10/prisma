@@ -654,7 +654,14 @@ export function Player({ playlist, channel, zapList, allLive, mode, rect, isFav,
       } else if (k === KEY.CH_DOWN || d === 'down') {
         barNavRef.current = false;
         zap(1);
-      } else if (isEnter(e) && status !== 'error' && (!interactive || (S.osdStyle !== 'prisma' && !barNavRef.current))) openList();
+      } else if (IS_WEBOS && !interactive && isEnter(e)) {
+        // TV LG (1.0.7): OK mostra a barra com os dados do canal e os botões.
+        barNavRef.current = true;
+        showOverlay(true);
+      } else if (IS_WEBOS && !interactive && d === 'left') {
+        // TV LG (1.0.7): ◀ abre a lista nas seções (seções › canais › programação).
+        openList(true);
+      } else if (!IS_WEBOS && isEnter(e) && status !== 'error' && (!interactive || (S.osdStyle !== 'prisma' && !barNavRef.current))) openList();
       else if (!interactive && d) {
         barNavRef.current = true;
         showOverlay(true);
@@ -719,11 +726,14 @@ export function Player({ playlist, channel, zapList, allLive, mode, rect, isFav,
     const h = showBar && overlayRef.current ? overlayRef.current.offsetHeight : 0;
     if (h !== barH) setBarH(h);
   });
-  function openList() {
+  // TV LG (1.0.7): ◀ abre a lista já nas seções; os outros caminhos abrem nos canais.
+  const [listMenu, setListMenu] = useState(false);
+  function openList(menuFirst = false) {
     clearTimeout(hideTimer.current);
     setMenu(null);
     setInfoOpen(false);
     setOverlayKind(false);
+    setListMenu(menuFirst);
     setListOpen(true);
   }
   const focusIcon = (id: string) =>
@@ -1067,6 +1077,7 @@ export function Player({ playlist, channel, zapList, allLive, mode, rect, isFav,
       {full && !vod && listOpen && channel && playlist && (
         <FullList
           variant={classic ? 'classic' : 'prisma'}
+          startMenu={listMenu}
           playlist={playlist}
           live={allLive}
           current={channel}

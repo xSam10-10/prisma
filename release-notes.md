@@ -1,6 +1,11 @@
 # Novidades do PRISMA
 <!-- A seção da versão atual (a de cima) aparece no aviso de atualização dentro do app. -->
 
+## 1.0.7 — TV LG: OK mostra o canal, ◀ abre as categorias
+- TV LG: em tela cheia, o OK do controle mostra a barra de baixo com os dados do canal (antes só aparecia ao trocar de canal)
+- TV LG: em tela cheia, a seta ◀ abre a lista na coluna de categorias; dali ▶ vai aos canais e ▶ de novo à programação do canal
+- A lista continua abrindo também pelo último botão da barra
+
 ## 1.0.6 — TV LG: lista de canais acompanha a seção
 - TV LG: na lista de canais em tela cheia, a coluna de seções rola junto e a seção marcada fica sempre à vista (antes sumia embaixo da tela)
 

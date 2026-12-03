@@ -48,7 +48,7 @@ const IC = {
   list: ic(<><path d="M9 6h12M9 12h12M9 18h12" /><circle cx="4.5" cy="6" r="1" fill="currentColor" /><circle cx="4.5" cy="12" r="1" fill="currentColor" /><circle cx="4.5" cy="18" r="1" fill="currentColor" /></>),
 };
 
-export function FullList({ playlist, live, current, isFav, onPick, onPlayVod, onClose, onOpenGuide, onOpenNow, variant = 'classic' }: {
+export function FullList({ playlist, live, current, isFav, onPick, onPlayVod, onClose, onOpenGuide, onOpenNow, variant = 'classic', startMenu = false }: {
   playlist: Playlist;
   live: Channel[];
   current?: Channel;
@@ -63,6 +63,8 @@ export function FullList({ playlist, live, current, isFav, onPick, onPlayVod, on
   onOpenNow?: (channels: Channel[], title: string) => void;
   /** Visual: clássico (cinza, igual à barra clássica) ou Prisma (escuro, cores do tema). */
   variant?: 'classic' | 'prisma';
+  /** Abre já na coluna de seções (TV LG: ◀ no vídeo em tela cheia, 1.0.7). */
+  startMenu?: boolean;
 }) {
   const L = useLayout();
   const mobile = L.form === 'mobile';
@@ -90,7 +92,7 @@ export function FullList({ playlist, live, current, isFav, onPick, onPlayVod, on
   });
   const [view, setView] = useState<'group' | 'search' | 'agenda'>('group');
   const [query, setQuery] = useState('');
-  const [col, setCol] = useState<Col>('list');
+  const [col, setCol] = useState<Col>(startMenu ? 'menu' : 'list');
   const [mi, setMi] = useState(() => Math.max(0, menu.findIndex((m) => m.id === group)));
   const [, force] = useState(0);
   const root = useRef<HTMLDivElement>(null);

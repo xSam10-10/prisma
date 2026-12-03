@@ -1,4 +1,4 @@
-# PRISMA — Melhorias pendentes (atualizado em 02/12/2026, versão 1.0.6)
+# PRISMA — Melhorias pendentes (atualizado em 02/12/2026, versão 1.0.7)
 
 Números = os da lista original de sugestões (seções A–D). Prioridade combinada com o Samuel:
 **[1º]** fazer primeiro · **[Depois]** · **[Grande]** projeto maior · **[Talvez]** talvez não valha · **[Sem prior.]** sem prioridade definida.
@@ -48,6 +48,7 @@ Itens conferidos no código em 10/11: "parcial" = já existe uma parte. Organiza
 
 ## Depende do Samuel
 - **0.34.4:** filmes e séries mostram Dublado/Legendado na capa e no detalhe; conferir se algum legendado aparece como Dublado (na Goldcard, sem marca = dublado) e mandar o nome. Em Jogos, o cartão da F1 em foco cabe na tela.
+- **1.0.7:** TV LG: em tela cheia, OK mostra a barra do canal e ◀ abre as categorias; usar no dia a dia e dizer se algo ficou estranho.
 - **1.0.6:** TV LG: na lista de canais em tela cheia, descer pelas seções até o fim e conferir que a marcada aparece.
 - **1.0.5:** TV LG: conferir que, depois do ▶, Filmes e Séries mostram 6 capas por linha até a borda.
 - **1.0.4:** Filmes e Séries: conferir no controle da TV o ▶ que esconde as categorias e o ◀ que as traz de volta; no Roku, ver a lista de títulos larga.
