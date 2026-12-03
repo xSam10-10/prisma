@@ -1710,3 +1710,9 @@ html.lite .cats { -webkit-transition: none; transition: none; }
    e a coluna nunca rolava. Presa por posição absoluta, ela tem a altura da tela em todo navegador. */
 .flist-rail { position: relative; }
 .flist-rail-in { position: absolute; top: 0; left: 0; right: 0; bottom: 0; height: auto; }
+/* 1.0.8: ◀ ▶ nas fileiras do Início repintavam a fileira inteira na B7 (~180 ms por
+   seta). Com o trilho em camada própria, a placa da TV só desloca o que já está pintado. */
+html.lite .carousel-track { will-change: transform; }
+/* 1.0.8: cada seta na grade de Filmes/Séries repintava a grade inteira na B7 (~280 ms).
+   Com cada capa em camada, só as duas capas que mudam são redesenhadas (medido: −60 a −80%). */
+html.lite .gcell { -webkit-transform: translateZ(0); transform: translateZ(0); }

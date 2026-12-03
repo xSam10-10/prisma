@@ -8,7 +8,7 @@ Atualizado em: 07/11/2026 (Fase 1 iniciada)
 
 ---
 
-## 0. ESTADO ATUAL — leia primeiro (02/12/2026 · versão 1.0.7)
+## 0. ESTADO ATUAL — leia primeiro (03/12/2026 · versão 1.0.8)
 
 **O que é:** PRISMA, player de IPTV pessoal do Samuel (lista Goldcard, Xtream em `http://lvbxsmart.xyz` — usuário/senha só com o Samuel, **nunca** gravar credenciais no repositório). Roda em: Windows (Electron), TV LG OLED55B7P (webOS 3.5 / Chrome 38), Android/Google TV (Capacitor), Roku (app básico, 0.30.0) e navegador.
 
@@ -26,7 +26,7 @@ Atualizado em: 07/11/2026 (Fase 1 iniciada)
 
 **Tops (0.18.0):** dados em `prisma-tops.json`, gerado pelo workflow `tops.yml` (4×/dia, `scripts/tops/build-tops.mjs`, secret `TMDB_KEY`) e publicado na Release pré-lançamento `tops`; o app baixa de `releases/download/tops/` (pref `topsFeed` para testes). Ver 10t.
 
-**Histórico de versões:** seções 10b–10br (0.10.0 → 1.0.7). **Pendências atuais: `docs/PENDENCIAS.md`** (substitui as listas antigas das seções 10g e 11).
+**Histórico de versões:** seções 10b–10bs (0.10.0 → 1.0.8). **Pendências atuais: `docs/PENDENCIAS.md`** (substitui as listas antigas das seções 10g e 11).
 
 **Migração de conta (09/11):** o projeto pode continuar em outra conta do Claude seguindo `docs/MIGRAR-CONTA.md`.
 
@@ -674,6 +674,16 @@ Referência: vídeo enviado pelo usuário (app de IPTV com barra de receptor e P
 - **Player:** no webOS o nativo vem primeiro (o JS disputava a CPU com a tela; nativo toca 1920p).
 - **Início:** abrir nele somava 4–10 s de travadas no 1º minuto; a TV abre no Ao vivo (`App.tsx`), Início continua a um toque. Remover de vez se o Samuel pedir.
 - Medido na B7: Goldcard 31 s; reabrir 16 s; lag no 1º minuto 0,9 s (antes 55 s); Filmes 1ª visita 3,3 s / volta 0,7 s; Séries 1,1 s / 0,45 s; espaço 12 MB. Macaco 6 min / 405 teclas: sem reiniciar, 0 erros, foco nunca perdido.
+
+## 10bs. Versão 1.0.8 — revisão geral da navegação, foco na TV LG (03/12)
+- Pedido do Samuel: validar todas as telas apertando as setas (principalmente Início na LG). Ferramentas: `pwaud.mjs` (Chrome sem janela com UA Web0S → LITE, 1280×720, servidor falso) e `audit.mjs` (CDP na B7): a cada tecla registra onde o foco foi e marca BODY(perdido)/FORA-DA-TELA/CORTADO. Na B7, depois de `ares-launch` o documento fica sem foco do sistema (`document.hasFocus()=false`) e `focusin` não dispara — os scripts simulam `FocusEvent('focusin')`; com o controle de verdade não acontece.
+- `nav.ts`: zona `data-nav-zone="top"` + `data-nav-stop="left right up"` no menu do topo (App `TopBar`); ◀ ▶ não trocam de zona; ◀ ▶ exigem sobreposição vertical (ou ≤ 40 px); ▲ ▼ na diagonal só na mesma área que rola ou entrando/saindo do menu do topo (`areaOf`); candidatos rolados para fora de outra área são ignorados (`hiddenElsewhere`); seta sem destino chama `ensureVisible(cur)`.
+- `Settings.tsx`: menu é `data-nav-group` com `data-nav-active`; ▶ no item foca o painel; Voltar no painel volta ao menu (`pushBack`). `Sports.tsx`: refoca o 1º item quando `ready` chega se ninguém mexeu. `Vod.tsx` (detalhe): refoca quando `info` chega se ninguém mexeu (não conferido na B7).
+- `Other.tsx` (Início): foco em `[data-home-top]` rolava ao topo e, com Dia de jogo + Semana do GP, os botões do destaque ficavam fora da tela; agora rola ao topo e `ensureVisible` do bloco (ou do botão). Conferido na B7.
+- `LiveTV.tsx` (LITE): troca de categoria com espera de 300 ms; ▶/OK aplicam na hora. B7: ~500 → ~20 ms por seta na coluna.
+- `styles.css` (lite): `.carousel-track { will-change: transform }` e `.gcell { translateZ(0) }` — grade: Rasterize −60 a −80% (A/B com CSS injetado na B7); ainda ~0,5 s de espera após cada seta logo depois de abrir.
+- Fora do app: o servidor da lista responde 429 em trocas rápidas da prévia; logos do imgur também 429.
+- Publicada na Release `PENDENTE`.
 
 ## 10br. Versão 1.0.7 — OK e ◀ no vídeo em tela cheia da TV LG (02/12)
 - Pedido do Samuel (só LG): em tela cheia, OK passa a mostrar a barra de baixo com os dados do canal (`barNavRef` + `showOverlay(true)`, foco no primeiro botão) e ◀ abre a `FullList` já na coluna de seções (`openList(true)` → prop `startMenu`), navegando seções → canais → programação. Antes o OK abria a lista e ◀ mostrava a barra. Nos outros aparelhos nada muda; na LG a lista ainda abre pelo último botão da barra.

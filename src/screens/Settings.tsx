@@ -7,7 +7,7 @@ import { IS_WEBOS, IS_ANDROID } from '../core/platform';
 import { DEFAULT_SETTINGS, useSettings, type Settings as S } from '../core/settings';
 import type { Channel, Playlist, SourceConfig } from '../core/types';
 import { useLayout } from '../ui/layout';
-import { dirOf, focusFirst } from '../ui/nav';
+import { dirOf, focusFirst, pushBack } from '../ui/nav';
 import { T } from '../ui/tokens';
 import { THEMES } from '../ui/themes';
 import { ProfilesPanel } from './Profiles';
@@ -125,8 +125,16 @@ export function Settings({
   const L = useLayout();
   const mobile = L.form === 'mobile';
   const root = useRef<HTMLDivElement>(null);
+  const optsRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     requestAnimationFrame(() => focusFirst(root.current, '.sec.on'));
+    // 1.0.8: no painel, ◀ ▶ trocam o valor; o Voltar devolve o foco ao menu de Ajustes
+    // (antes saía direto para o Início).
+    return pushBack(() => {
+      const a = document.activeElement;
+      if (optsRef.current && a && optsRef.current.contains(a)) return focusFirst(root.current, '.sec.on');
+      return false;
+    });
   }, []);
 
   const set = <K extends keyof S>(k: K) => (v: S[K]) => update({ [k]: v } as Partial<S>);
@@ -415,8 +423,13 @@ export function Settings({
       key={x.id}
       className={'sec' + (x.id === sec ? ' on' : '')}
       data-nav=""
+      data-nav-active={x.id === sec ? '' : undefined}
       aria-current={x.id === sec ? 'page' : undefined}
       onFocus={() => setSec(x.id)}
+      onKeyDown={(e) => {
+        // 1.0.8: ▶ no menu sempre entra no painel (mesmo com as opções acima da altura do item).
+        if (!mobile && dirOf(e) === 'right' && optsRef.current && focusFirst(optsRef.current)) e.preventDefault();
+      }}
       onClick={() => setSec(x.id)}
     >
       <span style={{ fontWeight: 700 }}>{x.label}</span>
@@ -439,10 +452,10 @@ export function Settings({
       <div style={{ width: 320, flexShrink: 0, display: 'flex', flexDirection: 'column', marginRight: 24, minHeight: 0 }}>
         <span className="title" style={{ fontSize: 26, marginBottom: 12, flexShrink: 0 }}>Ajustes</span>
         {/* As seções rolam quando não cabem (TV de 720p, interface aumentada). */}
-        <div className="scroll-y gy-10 sec-col" style={{ flexGrow: 1, minHeight: 0, display: 'flex', flexDirection: 'column', padding: 6, margin: -6 }}>{tabs}</div>
+        <div className="scroll-y gy-10 sec-col" data-nav-group="" style={{ flexGrow: 1, minHeight: 0, display: 'flex', flexDirection: 'column', padding: 6, margin: -6 }}>{tabs}</div>
       </div>
       <div className="glass" style={{ flexGrow: 1, minWidth: 0, borderRadius: T.radiusPanel, padding: '20px 28px', display: 'flex', flexDirection: 'column' }}>
-        <div className="scroll-y opts" style={{ flexGrow: 1, minHeight: 0, padding: 6, margin: -6 }}>{panel}</div>
+        <div ref={optsRef} className="scroll-y opts" style={{ flexGrow: 1, minHeight: 0, padding: 6, margin: -6 }}>{panel}</div>
       </div>
     </div>
   );

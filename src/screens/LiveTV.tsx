@@ -11,7 +11,8 @@ import type { Channel, Playlist } from '../core/types';
 import { ChannelLogo, Icon, Symbol, fmtTime } from '../ui/bits';
 import { canCatchup } from '../core/catchup';
 import { VirtualList, type VirtualListHandle } from '../ui/VirtualList';
-import { ensureVisible } from '../ui/nav';
+import { dirOf, ensureVisible, isEnter } from '../ui/nav';
+import { LITE } from '../core/platform';
 import { useClock, useEpg } from '../ui/useEpg';
 import type { Rect } from './Player';
 import { useLayout, type Layout } from '../ui/layout';
@@ -104,6 +105,18 @@ export function LiveTV({ playlist, live, favIds, playing, isFav, toggleFav, onPl
   }, [cats, cat]);
   // Busca dentro da tela Ao vivo: filtra todos os canais pelo nome (ou número).
   const [query, setQuery] = useState('');
+  // 1.0.8 (TV LG): descendo a coluna de categorias, cada ▼ trocava a lista de canais na hora
+  // (~0,5 s por seta na B7). Agora a troca espera a coluna parar; ▶ ou OK aplicam na hora.
+  const catTimer = useRef(0);
+  const pendingCat = useRef<string | null>(null);
+  const applyCat = (id: string) => {
+    clearTimeout(catTimer.current);
+    pendingCat.current = null;
+    setCat(id);
+    setIndex(0);
+    setQuery('');
+  };
+  useEffect(() => () => clearTimeout(catTimer.current), []);
   const q = normalizeText(query.trim());
   const list = useMemo(() => {
     if (q) {
@@ -195,7 +208,10 @@ export function LiveTV({ playlist, live, favIds, playing, isFav, toggleFav, onPl
             <button className="tool" data-nav="" onClick={() => setDialog('new')} aria-label="Criar nova seção">+ Nova seção</button>
             <button className="tool" data-nav="" onClick={() => setDialog('organize')} aria-label="Organizar e ordenar seções">⇅ Organizar</button>
           </div>
-          <div ref={chipsRef} className="scroll-y cats" data-nav-group="" data-nav-stop="left" role="tablist" aria-label="Categorias">
+          <div ref={chipsRef} className="scroll-y cats" data-nav-group="" data-nav-stop="left" role="tablist" aria-label="Categorias"
+            onKeyDown={(e) => {
+              if (pendingCat.current && (dirOf(e) === 'right' || isEnter(e))) applyCat(pendingCat.current);
+            }}>
             {chips.map((c) => (
               <button
                 key={c.id}
@@ -205,16 +221,14 @@ export function LiveTV({ playlist, live, favIds, playing, isFav, toggleFav, onPl
                 role="tab"
                 aria-selected={c.id === cat}
                 onFocus={() => {
-                  if (c.id !== cat) {
-                    setCat(c.id);
-                    setIndex(0);
-                    setQuery('');
-                  }
+                  if (c.id === cat && !pendingCat.current) return;
+                  if (!LITE) return applyCat(c.id);
+                  clearTimeout(catTimer.current);
+                  pendingCat.current = c.id === cat ? null : c.id;
+                  if (pendingCat.current) catTimer.current = window.setTimeout(() => applyCat(c.id), 300);
                 }}
                 onClick={() => {
-                  setCat(c.id);
-                  setIndex(0);
-                  setQuery('');
+                  applyCat(c.id);
                   listRef.current?.focus();
                 }}
               >

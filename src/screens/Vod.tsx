@@ -676,13 +676,29 @@ export function VodDetail({ playlist, item: initial, onClose, onPlay }: { playli
     };
   }, [item.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // 1.0.8: os episódios chegam depois de abrir; o "▶ Assistir T1 E1" só aparece então.
+  // Se ninguém mexeu ainda, o foco vai para ele (antes ficava no chip de qualidade).
+  const moved = useRef(false);
   useEffect(() => {
+    const el = box.current;
+    const mark = () => { moved.current = true; };
+    if (el) el.addEventListener('keydown', mark);
     requestAnimationFrame(() => focusFirst(box.current));
-    return pushBack(() => {
+    const off = pushBack(() => {
       onClose();
       return true;
     });
+    return () => {
+      if (el) el.removeEventListener('keydown', mark);
+      off();
+    };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!info || moved.current) return;
+    requestAnimationFrame(() => {
+      if (!moved.current) focusFirst(box.current);
+    });
+  }, [info]);
 
   const episodes: Episode[] = info && 'episodes' in info ? info.episodes.filter((e) => e.season === season) : [];
   const prog = !isSeries ? getProgress(item.id) : undefined;

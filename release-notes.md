@@ -1,6 +1,14 @@
 # Novidades do PRISMA
 <!-- A seção da versão atual (a de cima) aparece no aviso de atualização dentro do app. -->
 
+## 1.0.8 — Revisão geral da navegação (foco na TV LG)
+- Menu do topo: ◀ ▶ não escapam mais para o conteúdo (▶ no Perfil caía num card) e o conteúdo não pula para o menu pelos lados
+- Setas não andam mais na diagonal nem caem em itens escondidos (ex.: ▼ em "Favoritar" no Ao vivo ia para a coluna de categorias)
+- Início: com "Dia de jogo" e "Semana do GP" juntos, os botões do destaque ("Assistir agora", "Ver todos os canais") voltam a aparecer na tela
+- Ajustes: ▶ no menu sempre entra no painel e o Voltar no painel volta ao menu (antes saía para o Início)
+- Jogos e detalhe de séries: o foco inicial espera o conteúdo chegar (não fica fora da tela nem no chip de qualidade)
+- TV LG mais rápida: a coluna de categorias do Ao vivo anda sem trocar a lista a cada seta; fileiras do Início e grade de Filmes/Séries repintam menos
+
 ## 1.0.7 — TV LG: OK mostra o canal, ◀ abre as categorias
 - TV LG: em tela cheia, o OK do controle mostra a barra de baixo com os dados do canal (antes só aparecia ao trocar de canal)
 - TV LG: em tela cheia, a seta ◀ abre a lista na coluna de categorias; dali ▶ vai aos canais e ▶ de novo à programação do canal

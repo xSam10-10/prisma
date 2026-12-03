@@ -292,10 +292,18 @@ export function SportsHub({ leagues, ready, ctx, liveGuide, f1, onLeague, onGuid
   useEffect(() => {
     requestAnimationFrame(() => focusFirst(root.current));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // 1.0.8: os jogos chegam depois de abrir a aba e empurram tudo para baixo; se ninguém
+  // mexeu ainda, o foco volta ao primeiro item (antes ficava num card fora da tela).
+  const moved = useRef(false);
+  useEffect(() => {
+    if (!ready || moved.current) return;
+    const a = document.activeElement;
+    if (root.current && (!a || a === document.body || root.current.contains(a))) requestAnimationFrame(() => focusFirst(root.current));
+  }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const cardW = mobile ? 240 : 300;
   return (
-    <div ref={root} className="scroll-y sports-hub" style={{ position: 'absolute', left: 0, right: 0, top: L.top + 48, bottom: mobile ? L.bottom : 0, paddingBottom: 30 }}>
+    <div ref={root} onKeyDown={() => { moved.current = true; }} className="scroll-y sports-hub" style={{ position: 'absolute', left: 0, right: 0, top: L.top + 48, bottom: mobile ? L.bottom : 0, paddingBottom: 30 }}>
       {!ready && <div className="muted" style={{ padding: `20px ${L.px}px`, fontSize: 16 }}>Carregando o calendário dos campeonatos…</div>}
       <Carousel
         title="Ao vivo e a seguir"

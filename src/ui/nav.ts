@@ -107,11 +107,15 @@ export function findNeighbor(from: HTMLElement, dir: Dir, root?: HTMLElement, ex
   const a = from.getBoundingClientRect();
   const ax = a.left + a.width / 2;
   const ay = a.top + a.height / 2;
+  // ◀ ▶ não trocam de zona (ex.: do conteúdo para o menu do topo); ▲ ▼ podem.
+  const side = dir === 'left' || dir === 'right';
+  const zone = side ? upTo(from, 'data-nav-zone') : null;
   let best: HTMLElement | null = null;
   let bestScore = Infinity;
   for (const el of focusables(root)) {
     if (el === from || from.contains(el)) continue;
     if (exclude && exclude.contains(el)) continue;
+    if (side && upTo(el, 'data-nav-zone') !== zone) continue;
     const b = el.getBoundingClientRect();
     const bx = b.left + b.width / 2;
     const by = b.top + b.height / 2;
@@ -130,14 +134,50 @@ export function findNeighbor(from: HTMLElement, dir: Dir, root?: HTMLElement, ex
       overlap = b.left < a.right && b.right > a.left;
     }
     main = Math.max(0, main);
+    // 1.0.8: ◀ ▶ não andam na diagonal — sem nada na mesma altura, fica parado
+    // (antes "Ver todos os canais" ▶ caía num card bem abaixo).
+    if (side && !overlap && Math.max(b.top - a.bottom, a.top - b.bottom) > 40) continue;
+    // ▲ ▼: na diagonal só dentro da mesma área que rola, ou para subir ao menu do topo
+    // (ex.: ▼ no "Favoritar" do Ao vivo caía na coluna de categorias, do outro lado da tela).
+    if (!side && !overlap && Math.max(b.left - a.right, a.left - b.right) > 40 && !upTo(el, 'data-nav-zone') && !upTo(from, 'data-nav-zone') && areaOf(el) !== areaOf(from)) continue;
     // Prefere o que está alinhado (sobreposto) com o elemento atual.
     const score = main + cross * (overlap ? 0.3 : 2.5) + (overlap ? 0 : 40);
-    if (score < bestScore) {
+    if (score < bestScore && !hiddenElsewhere(el, from)) {
       bestScore = score;
       best = el;
     }
   }
   return best;
+}
+
+/**
+ * 1.0.8: o item está escondido (rolado para fora) numa área que rola e que não é a do
+ * foco atual? Ex.: ▼ no "Favoritar" do Ao vivo achava uma categoria fora da vista lá
+ * embaixo da coluna e pulava para ela. Dentro da mesma área continua valendo (é como se rola).
+ */
+function areaOf(el: HTMLElement): HTMLElement | null {
+  let p = el.parentElement;
+  while (p && p !== document.body) {
+    const c = p.classList;
+    if (c && (c.contains('scroll-y') || c.contains('scroll-x'))) return p;
+    p = p.parentElement;
+  }
+  return null;
+}
+
+function hiddenElsewhere(el: HTMLElement, from: HTMLElement): boolean {
+  let p = el.parentElement;
+  while (p && p !== document.body) {
+    const c = p.classList;
+    if (c && (c.contains('scroll-y') || c.contains('scroll-x') || c.contains('carousel-view'))) {
+      if (p.contains(from)) return false;
+      const r = el.getBoundingClientRect();
+      const q = p.getBoundingClientRect();
+      return r.bottom > q.bottom + 2 || r.top < q.top - 2 || r.right > q.right + 2 || r.left < q.left - 2;
+    }
+    p = p.parentElement;
+  }
+  return false;
 }
 
 /**
@@ -284,6 +324,7 @@ export function installNavigation(): void {
     if (curRow && (d === 'left' || d === 'right')) {
       const inRow = findNeighbor(cur, d, curRow);
       if (inRow) focusEl(inRow);
+      else ensureVisible(cur);
       return;
     }
     // Bloco com borda (ex.: coluna de categorias, data-nav-stop="left"): na borda, fica parado.
@@ -291,6 +332,7 @@ export function installNavigation(): void {
     if (stop && (stop.getAttribute('data-nav-stop') || '').indexOf(d) >= 0) {
       const inside = findNeighbor(cur, d, stop, d === 'up' || d === 'down' ? curRow : null);
       if (inside) focusEl(inside);
+      else ensureVisible(cur);
       return;
     }
     // ▲▼ dentro de uma área que rola (Início, colunas): procura primeiro nela — uma fileira
@@ -310,5 +352,8 @@ export function installNavigation(): void {
       if (act && visible(act)) next = act;
     }
     if (next) focusEl(next);
+    // 1.0.8: nada naquela direção — se a página se mexeu sozinha (dados recarregando),
+    // traz o item em foco de volta à vista (na TV a última fileira do Início ficava cortada).
+    else ensureVisible(cur);
   });
 }

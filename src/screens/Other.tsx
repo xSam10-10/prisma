@@ -9,7 +9,7 @@ import { hasXmltv, loadXmltv } from '../core/xmltv';
 import { ChannelLogo, ChannelTile, Icon, colorFor, fmtTime, initials, rgba } from '../ui/bits';
 import { progressOf } from '../core/epg';
 import { useClock, useEpg } from '../ui/useEpg';
-import { focusEl, focusFirst, pushBack } from '../ui/nav';
+import { ensureVisible, focusEl, focusFirst, pushBack } from '../ui/nav';
 import { LayoutContext, useLayout } from '../ui/layout';
 import { Carousel } from '../ui/Carousel';
 import { CollectionView, PosterCard, VodDetail } from './Vod';
@@ -178,7 +178,15 @@ export function Home({
         // Voltou ao destaque do alto (saudação, Dia de jogo, destaque): rola até o topo,
         // senão o quadro do destaque fica cortado sob o menu.
         const t = e.target as HTMLElement;
-        if (root.current && t.closest && t.closest('[data-home-top]')) requestAnimationFrame(() => root.current && (root.current.scrollTop = 0));
+        // 1.0.8: com Dia de jogo e Semana do GP juntos, os botões do destaque ficavam abaixo
+        // da tela (na TV, fora de vista): depois de subir ao topo, desce o que faltar.
+        if (root.current && t.closest && t.closest('[data-home-top]'))
+          requestAnimationFrame(() => {
+            if (!root.current) return;
+            root.current.scrollTop = 0;
+            const blk = t.closest('[data-home-top]') as HTMLElement;
+            ensureVisible(blk.offsetHeight <= root.current.clientHeight ? blk : t);
+          });
       }}>
       <div className="daypart-hi" style={{ order: -3, padding: `${mobile ? 0 : 4}px ${L.px}px 0` }}>
         <b>{DAYPART[part].hi}, {currentProfile().name}</b>

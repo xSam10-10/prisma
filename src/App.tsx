@@ -696,7 +696,8 @@ function TopBar({ tab, onTab, L }: { tab: Tab; onTab: (t: Tab) => void; L: Layou
   const scrolled = useHomeScrolled();
   const cls = tab === 'inicio' ? (scrolled ? ' scrolled' : ' at-top') : '';
   return (
-    <div className={'top' + cls} style={{ left: L.px, right: L.px, top: 30 + L.safeY }}>
+    // 1.0.8: no menu do topo, ◀ ▶ ▲ não saem dele (antes ▶ no Perfil caía num card); e o conteúdo não entra nele pelos lados.
+    <div className={'top' + cls} data-nav-zone="top" data-nav-stop="left right up" style={{ left: L.px, right: L.px, top: 30 + L.safeY }}>
       <Brand />
       <div style={{ flexGrow: 1 }} />
       <nav className="pill glass" aria-label="Menu">
