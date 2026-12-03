@@ -678,7 +678,7 @@ Referência: vídeo enviado pelo usuário (app de IPTV com barra de receptor e P
 ## 10br. Versão 1.0.7 — OK e ◀ no vídeo em tela cheia da TV LG (02/12)
 - Pedido do Samuel (só LG): em tela cheia, OK passa a mostrar a barra de baixo com os dados do canal (`barNavRef` + `showOverlay(true)`, foco no primeiro botão) e ◀ abre a `FullList` já na coluna de seções (`openList(true)` → prop `startMenu`), navegando seções → canais → programação. Antes o OK abria a lista e ◀ mostrava a barra. Nos outros aparelhos nada muda; na LG a lista ainda abre pelo último botão da barra.
 - Conferido na B7 via CDP: OK mostra a barra, Voltar fecha só a barra, ◀ abre a lista com seções abertas, ▼ muda a seção, ▶ canais, ▶ programação.
-- Publicada na Release `PENDENTE`.
+- Publicada na Release `v2026.12.03-0109`.
 
 ## 10bq. Versão 1.0.6 — coluna de seções da lista em tela cheia (02/12)
 - Vídeo do Samuel: na B7, na lista de canais por cima do vídeo (`FullList`), descendo pelas seções a marcada sumia embaixo. Medido via CDP: `.flist-rail` 720 px, `.flist-rail-in` 2.398 px (52 seções) — no Chrome 38 `height:100%` dentro de item flex esticado vira auto, então nunca rolava. Correção em `styles.css`: `.flist-rail { position: relative }` e `.flist-rail-in` absoluta (top/bottom 0). Conferido na B7 (até ADULTOS +18 e de volta), no PC e no celular (375×812, coluna aberta). Roku não tem essa tela. Publicada na Release `v2026.12.02-2232`; ipk oficial instalado na B7 e conferido.
