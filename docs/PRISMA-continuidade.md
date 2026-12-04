@@ -683,7 +683,7 @@ Referência: vídeo enviado pelo usuário (app de IPTV com barra de receptor e P
 - `LiveTV.tsx` (LITE): troca de categoria com espera de 300 ms; ▶/OK aplicam na hora. B7: ~500 → ~20 ms por seta na coluna.
 - `styles.css` (lite): `.carousel-track { will-change: transform }` e `.gcell { translateZ(0) }` — grade: Rasterize −60 a −80% (A/B com CSS injetado na B7); ainda ~0,5 s de espera após cada seta logo depois de abrir.
 - Fora do app: o servidor da lista responde 429 em trocas rápidas da prévia; logos do imgur também 429.
-- Publicada na Release `PENDENTE`.
+- Publicada na Release `v2026.12.03-0247`.
 
 ## 10br. Versão 1.0.7 — OK e ◀ no vídeo em tela cheia da TV LG (02/12)
 - Pedido do Samuel (só LG): em tela cheia, OK passa a mostrar a barra de baixo com os dados do canal (`barNavRef` + `showOverlay(true)`, foco no primeiro botão) e ◀ abre a `FullList` já na coluna de seções (`openList(true)` → prop `startMenu`), navegando seções → canais → programação. Antes o OK abria a lista e ◀ mostrava a barra. Nos outros aparelhos nada muda; na LG a lista ainda abre pelo último botão da barra.
