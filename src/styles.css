@@ -1716,3 +1716,6 @@ html.lite .carousel-track { will-change: transform; }
 /* 1.0.8: cada seta na grade de Filmes/Séries repintava a grade inteira na B7 (~280 ms).
    Com cada capa em camada, só as duas capas que mudam são redesenhadas (medido: −60 a −80%). */
 html.lite .gcell { -webkit-transform: translateZ(0); transform: translateZ(0); }
+/* TV LG (1.0.10): com o vídeo nativo da TV, o que aparece por cima sem trocar o vídeo
+   (ex.: a barra ao apertar OK) não era pintado. Camada própria força o desenho na hora. */
+html.lite .player.full > :not(video) { -webkit-transform: translateZ(0); transform: translateZ(0); }

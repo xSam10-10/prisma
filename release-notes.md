@@ -1,6 +1,9 @@
 # Novidades do PRISMA
 <!-- A seção da versão atual (a de cima) aparece no aviso de atualização dentro do app. -->
 
+## 1.0.10 — TV LG: barra do OK aparece de verdade
+- TV LG: em tela cheia, a barra do canal agora aparece na hora ao apertar OK (ela abria, mas a TV não a desenhava por cima do vídeo até trocar de canal)
+
 ## 1.0.9 — TV LG: ícone no padrão, OK sempre mostra a barra e sem PIP
 - TV LG: o bloco do PRISMA na barra de apps da TV fica preto com o símbolo colorido, como os outros apps (antes aparecia num retângulo verde)
 - TV LG: em tela cheia, o OK sempre mostra a barra do canal, também com o ponteiro do controle na tela (antes o OK podia fechar a barra que o ponteiro tinha aberto)
