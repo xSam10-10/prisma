@@ -680,6 +680,7 @@ Referência: vídeo enviado pelo usuário (app de IPTV com barra de receptor e P
 - Foco: no tema Apple TV o `.btn.primary` é branco e o anel de foco era branco. `styles.css` (`html.kbd`): só o botão em foco fica branco, `scale(1.08)` e anel duplo (escuro + branco); primários sem foco ficam translúcidos. Vale para `.btn`, `.chip`, `.round` e o menu do topo.
 - Prévia do Ao vivo só com som na LG: o `.player` pequeno tinha `border-radius` + `overflow:hidden`; o Chrome 38 cria uma superfície própria e o "furo" do vídeo nativo só limpa essa superfície, mostrando o fundo da prévia. `Player.tsx`: na LG o vídeo pequeno tem cantos retos. Samuel conferiu na TV: "Apareceu".
 - `FullList.tsx`: saíram Gravações, Agora na TV e Guia de 7 dias do menu da grade (todas as plataformas; o código de `NowOnTV`/`Guide` continua).
+- Publicada na Release `v2026.12.04-2301`.
 
 ## 10bu. Versão 1.0.10 — barra do OK não era pintada na LG (04/12)
 - Na B7 via CDP a barra (`.cbar`) estava no DOM, na posição certa, opacidade 1 — mas não aparecia. Com o vídeo nativo da TV (fontes "· TV"), o Chrome 38 não repinta o que surge por cima do `<video>` sem a imagem mudar (ao trocar de canal aparecia). O `.cbar-pop` (com `transform`) aparecia. Correção em `styles.css`: `html.lite .player.full > :not(video) { transform: translateZ(0) }`. Samuel conferiu na TV: "Apareceu".
