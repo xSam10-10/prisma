@@ -152,9 +152,10 @@ export function StreamHero({ s, sty, items, kindLabel, compact, onPlay, onInfo }
 /** Capa deitada (16:9) com a arte do título, logo/nome e progresso — Disney+, Max, Prime, Apple TV… */
 export function WideTile({ item, w, onPick }: { item: Channel; w: number; onPick: (c: Channel) => void }) {
   const tm = useTmdb(item);
-  const [ok, setOk] = useState(false);
   const art = wideArt(tm, item);
-  useEffect(() => setOk(false), [art]);
+  // Por endereço (1.0.11): zerar num efeito perdia o "carregou" de imagens já guardadas.
+  const [okSrc, setOkSrc] = useState<string>();
+  const ok = !!art && okSrc === art;
   const p = getProgress(item.id);
   const h = Math.round((w * 9) / 16);
   const badge = badgesOf(item).find((b) => b.k === 'new' || b.k === 'newep');
@@ -162,7 +163,7 @@ export function WideTile({ item, w, onPick }: { item: Channel; w: number; onPick
   return (
     <button className="tile grow wtile" data-nav="" style={{ width: w }} onFocus={() => setPreview(item)} onClick={() => onPick(item)} aria-label={item.name}>
       <span className="wtile-art" style={{ height: h, background: `linear-gradient(150deg, ${rgba(c, 0.55)} 0%, #12121a 100%)` }}>
-        {art && <img className={'fade-img' + (ok ? ' in' : '') + (tm?.backdrop ? '' : ' wtile-poster')} src={art} alt="" loading="lazy" referrerPolicy="no-referrer" onLoad={() => setOk(true)} />}
+        {art && <img className={'fade-img' + (ok ? ' in' : '') + (tm?.backdrop ? '' : ' wtile-poster')} src={art} alt="" loading="lazy" referrerPolicy="no-referrer" onLoad={() => setOkSrc(art)} />}
         <span className="wtile-shade" />
         <span className="wtile-name">
           <TitleArt info={tm} name={item.name} height={Math.round(h * 0.3)} maxW={Math.round(w * 0.62)} textSize={Math.max(14, Math.round(w / 14))} className="wt" />

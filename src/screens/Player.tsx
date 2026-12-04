@@ -857,7 +857,9 @@ export function Player({ playlist, channel, zapList, allLive, mode, rect, isFav,
   const pipBox = full
     ? { w: mobile ? 36 : 26, side: Math.round(padX * 0.6), top: padT + (mobile ? 30 : 56), bottom: showBar ? barH + 12 : padB }
     : { w: 30, side: 10, top: 10, bottom: '36%' }; // vídeo pequeno: acima do cartão de informações
-  const style = full || !rect ? undefined : { left: rect.left, top: rect.top, width: rect.width, height: rect.height, borderRadius: rect.radius ?? 28 };
+  // TV LG (1.0.11): sem cantos arredondados no vídeo pequeno. Com o recorte arredondado, o vídeo
+  // nativo "fura" só a camada do quadro e aparece o fundo da prévia no lugar da imagem (só som).
+  const style = full || !rect ? undefined : { left: rect.left, top: rect.top, width: rect.width, height: rect.height, borderRadius: IS_WEBOS ? 0 : rect.radius ?? 28 };
   const fav = channel ? isFav(channel) : false;
 
   return (

@@ -1719,3 +1719,12 @@ html.lite .gcell { -webkit-transform: translateZ(0); transform: translateZ(0); }
 /* TV LG (1.0.10): com o vídeo nativo da TV, o que aparece por cima sem trocar o vídeo
    (ex.: a barra ao apertar OK) não era pintado. Camada própria força o desenho na hora. */
 html.lite .player.full > :not(video) { -webkit-transform: translateZ(0); transform: translateZ(0); }
+/* 1.0.11: foco bem visível no controle remoto. Antes o anel branco sumia em botões brancos
+   (ex.: "Assistir agora" no tema Apple TV) e não dava para saber onde o foco estava.
+   Agora: anel duplo (escuro + branco), botão um pouco maior, e só o botão em foco fica branco. */
+html.kbd .btn:focus, html.kbd .chip:focus, html.kbd .round:focus, html.kbd .top button:focus {
+  -webkit-box-shadow: 0 0 0 3px #0b0b12, 0 0 0 6px #ffffff; box-shadow: 0 0 0 3px #0b0b12, 0 0 0 6px #ffffff;
+  -webkit-transform: scale(1.08); transform: scale(1.08); position: relative; z-index: 3;
+}
+html.kbd .btn:focus { background: #ffffff; color: #0b0b12; }
+html.kbd .btn.primary:not(:focus) { background: rgba(255, 255, 255, 0.16); color: #f4f4f8; -webkit-box-shadow: none; box-shadow: none; }

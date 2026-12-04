@@ -8,7 +8,7 @@ Atualizado em: 07/11/2026 (Fase 1 iniciada)
 
 ---
 
-## 0. ESTADO ATUAL — leia primeiro (04/12/2026 · versão 1.0.10)
+## 0. ESTADO ATUAL — leia primeiro (04/12/2026 · versão 1.0.11)
 
 **O que é:** PRISMA, player de IPTV pessoal do Samuel (lista Goldcard, Xtream em `http://lvbxsmart.xyz` — usuário/senha só com o Samuel, **nunca** gravar credenciais no repositório). Roda em: Windows (Electron), TV LG OLED55B7P (webOS 3.5 / Chrome 38), Android/Google TV (Capacitor), Roku (app básico, 0.30.0) e navegador.
 
@@ -26,7 +26,7 @@ Atualizado em: 07/11/2026 (Fase 1 iniciada)
 
 **Tops (0.18.0):** dados em `prisma-tops.json`, gerado pelo workflow `tops.yml` (4×/dia, `scripts/tops/build-tops.mjs`, secret `TMDB_KEY`) e publicado na Release pré-lançamento `tops`; o app baixa de `releases/download/tops/` (pref `topsFeed` para testes). Ver 10t.
 
-**Histórico de versões:** seções 10b–10bu (0.10.0 → 1.0.10). **Pendências atuais: `docs/PENDENCIAS.md`** (substitui as listas antigas das seções 10g e 11).
+**Histórico de versões:** seções 10b–10bv (0.10.0 → 1.0.11). **Pendências atuais: `docs/PENDENCIAS.md`** (substitui as listas antigas das seções 10g e 11).
 
 **Migração de conta (09/11):** o projeto pode continuar em outra conta do Claude seguindo `docs/MIGRAR-CONTA.md`.
 
@@ -675,9 +675,16 @@ Referência: vídeo enviado pelo usuário (app de IPTV com barra de receptor e P
 - **Início:** abrir nele somava 4–10 s de travadas no 1º minuto; a TV abre no Ao vivo (`App.tsx`), Início continua a um toque. Remover de vez se o Samuel pedir.
 - Medido na B7: Goldcard 31 s; reabrir 16 s; lag no 1º minuto 0,9 s (antes 55 s); Filmes 1ª visita 3,3 s / volta 0,7 s; Séries 1,1 s / 0,45 s; espaço 12 MB. Macaco 6 min / 405 teclas: sem reiniciar, 0 erros, foco nunca perdido.
 
+## 10bv. Versão 1.0.11 — capas, foco, vídeo da prévia e grade na LG (04/12)
+- Capas invisíveis (Início, Filmes, Séries): `liteImages.ts` troca o `src` do TMDB por w342, então comparar `img.getAttribute('src')` com a prop nunca batia; e o `useEffect([img])` que zerava "carregada" corria contra o `onLoad` de imagens em cache. `PosterCard` (`Vod.tsx`) e `WideTile` (`StreamHero.tsx`) guardam o estado por URL (`loadedSrc === img`). B7: 121/121 capas do Início, Filmes 17/17 e Séries 28/28 na tela.
+- Foco: no tema Apple TV o `.btn.primary` é branco e o anel de foco era branco. `styles.css` (`html.kbd`): só o botão em foco fica branco, `scale(1.08)` e anel duplo (escuro + branco); primários sem foco ficam translúcidos. Vale para `.btn`, `.chip`, `.round` e o menu do topo.
+- Prévia do Ao vivo só com som na LG: o `.player` pequeno tinha `border-radius` + `overflow:hidden`; o Chrome 38 cria uma superfície própria e o "furo" do vídeo nativo só limpa essa superfície, mostrando o fundo da prévia. `Player.tsx`: na LG o vídeo pequeno tem cantos retos. Samuel conferiu na TV: "Apareceu".
+- `FullList.tsx`: saíram Gravações, Agora na TV e Guia de 7 dias do menu da grade (todas as plataformas; o código de `NowOnTV`/`Guide` continua).
+
 ## 10bu. Versão 1.0.10 — barra do OK não era pintada na LG (04/12)
 - Na B7 via CDP a barra (`.cbar`) estava no DOM, na posição certa, opacidade 1 — mas não aparecia. Com o vídeo nativo da TV (fontes "· TV"), o Chrome 38 não repinta o que surge por cima do `<video>` sem a imagem mudar (ao trocar de canal aparecia). O `.cbar-pop` (com `transform`) aparecia. Correção em `styles.css`: `html.lite .player.full > :not(video) { transform: translateZ(0) }`. Samuel conferiu na TV: "Apareceu".
 - `Page.captureScreenshot` da B7 sai preto (não mostra a imagem real): problemas de pintura só se confirmam com o Samuel olhando a TV.
+- Publicada na Release `v2026.12.04-2042`.
 
 ## 10bt. Versão 1.0.9 — ícone da LG, OK em tela cheia e sem PIP na LG (04/12)
 - Foto do Samuel: o PRISMA aparecia num retângulo verde na barra de apps da LG. `webos/appinfo.json` ganhou `"iconColor": "#0B0B12"` (cor do bloco) e `icon-80.png`/`largeIcon-130.png` viraram PNG transparentes só com o símbolo (gerados por `icons.mjs` a partir do SVG do logo). Samuel conferiu na TV: "ficou ótimo".

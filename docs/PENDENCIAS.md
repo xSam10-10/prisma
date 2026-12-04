@@ -1,4 +1,4 @@
-# PRISMA — Melhorias pendentes (atualizado em 04/12/2026, versão 1.0.10)
+# PRISMA — Melhorias pendentes (atualizado em 04/12/2026, versão 1.0.11)
 
 Números = os da lista original de sugestões (seções A–D). Prioridade combinada com o Samuel:
 **[1º]** fazer primeiro · **[Depois]** · **[Grande]** projeto maior · **[Talvez]** talvez não valha · **[Sem prior.]** sem prioridade definida.
@@ -48,6 +48,7 @@ Itens conferidos no código em 10/11: "parcial" = já existe uma parte. Organiza
 
 ## Depende do Samuel
 - **0.34.4:** filmes e séries mostram Dublado/Legendado na capa e no detalhe; conferir se algum legendado aparece como Dublado (na Goldcard, sem marca = dublado) e mandar o nome. Em Jogos, o cartão da F1 em foco cabe na tela.
+- **1.0.11:** TV LG: conferir capas do Início/Filmes/Séries, o foco visível nos botões com as setas, a imagem no vídeo pequeno do Ao vivo e a grade (◀) sem Gravações/Agora na TV/Guia de 7 dias.
 - **1.0.10/1.0.9:** TV LG: em tela cheia, apertar OK com e sem o ponteiro na tela e conferir que a barra aparece na hora; conferir que o PIP não aparece mais.
 - **1.0.8:** TV LG: conferir o detalhe de série abrindo com foco em "▶ Assistir" e se a grade de Filmes/Séries ainda demora (~0,5 s por seta logo após abrir o app); conferir o Início com Dia de jogo + Semana do GP juntos.
 - **1.0.7:** TV LG: em tela cheia, OK mostra a barra do canal e ◀ abre as categorias; usar no dia a dia e dizer se algo ficou estranho.

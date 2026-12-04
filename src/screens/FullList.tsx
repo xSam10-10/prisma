@@ -77,9 +77,7 @@ export function FullList({ playlist, live, current, isFav, onPick, onPlayVod, on
       { id: 'agenda', label: 'Agendar programação', icon: IC.clock, kind: 'agenda' },
       { id: FAV, label: 'Favoritos', icon: IC.star, kind: 'group' },
       { id: ALL, label: 'Lista de canais', icon: IC.list, kind: 'group' },
-      { id: REC, label: 'Gravações', icon: IC.rec, kind: 'group' },
-      { id: 'now', label: 'Agora na TV', icon: IC.mosaic, kind: 'now' },
-      { id: 'guide', label: 'Guia de 7 dias', icon: IC.grid, kind: 'guide' },
+      // 1.0.11: sem Gravações, Agora na TV e Guia de 7 dias (pedido do usuário).
       ...sections.map((s) => ({ id: s.id, label: s.name, kind: 'group' as const, lock: /adult|\+18|xxx/i.test(s.name) })),
     ],
     [sections],
@@ -88,7 +86,7 @@ export function FullList({ playlist, live, current, isFav, onPick, onPlayVod, on
   // Grupo inicial: o mesmo escolhido na tela Ao vivo.
   const [group, setGroup] = useState<string>(() => {
     const g = prefGet<string>('live.cat', ALL);
-    return g === FAV || g === ALL || g === REC || sections.some((s) => s.id === g) ? g : ALL;
+    return g === FAV || g === ALL || sections.some((s) => s.id === g) ? g : ALL;
   });
   const [view, setView] = useState<'group' | 'search' | 'agenda'>('group');
   const [query, setQuery] = useState('');

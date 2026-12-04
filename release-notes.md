@@ -1,6 +1,12 @@
 # Novidades do PRISMA
 <!-- A seção da versão atual (a de cima) aparece no aviso de atualização dentro do app. -->
 
+## 1.0.11 — TV LG: capas, foco visível, vídeo na prévia e grade mais enxuta
+- TV LG: capas do Início, de Filmes e de Séries voltam a aparecer (carregavam mas ficavam invisíveis)
+- Foco mais claro em todas as telas: o botão escolhido fica branco, um pouco maior e com contorno duplo; os outros ficam translúcidos
+- TV LG: o vídeo pequeno da tela Ao vivo volta a mostrar a imagem (antes só tocava o som)
+- Grade de canais (◀ em tela cheia): saíram Gravações, Agora na TV e Guia de 7 dias
+
 ## 1.0.10 — TV LG: barra do OK aparece de verdade
 - TV LG: em tela cheia, a barra do canal agora aparece na hora ao apertar OK (ela abria, mas a TV não a desenhava por cima do vídeo até trocar de canal)
 

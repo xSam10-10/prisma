@@ -43,10 +43,12 @@ function norm(s: string) {
 
 /** Capa (2:3) com título, ano/nota, selos e progresso. Sem imagem: arte automática (cor da categoria + símbolo). */
 export function PosterCard({ item, w, selected, rank, fallbackCast }: { item: Channel; w: number; selected?: boolean; rank?: number; fallbackCast?: Performer[] }) {
-  const [broken, setBroken] = useState(false);
-  const [loaded, setLoaded] = useState(false);
+  // Estado por endereço da imagem (1.0.11): zerar num efeito depois de trocar a imagem perdia
+  // o "carregou" de capas já guardadas (TV LG: capa carregada mas invisível no Início).
+  const [brokenSrc, setBrokenSrc] = useState<string>();
+  const [loadedSrc, setLoadedSrc] = useState<string>();
   // Imagem deitada (cena do filme) numa capa em pé: mostra inteira, com ela mesma desfocada atrás (0.35.2).
-  const [wide, setWide] = useState(false);
+  const [wideSrc, setWideSrc] = useState<string>();
   // Capa da lista que não abre: pede a oficial (0.32.0). Fica marcada até trocar de título.
   const [logoBad, setLogoBad] = useState(false);
   useEffect(() => setLogoBad(false), [item.id]);
@@ -88,11 +90,9 @@ export function PosterCard({ item, w, selected, rank, fallbackCast }: { item: Ch
   const si = slides ? ci % slides : 0;
   const who = official ? (si > 0 ? cast[si - 1] : undefined) : cast[si];
   const img = who?.portrait || official || tm?.poster || item.logo;
-  useEffect(() => {
-    setBroken(false);
-    setLoaded(false);
-    setWide(false);
-  }, [img]);
+  const broken = !!img && brokenSrc === img;
+  const loaded = !!img && loadedSrc === img;
+  const wide = !!img && wideSrc === img;
   const p = getProgress(item.id);
   const c = colorFor(item.group || item.name);
   const [, tick] = useState(0);
@@ -114,7 +114,7 @@ export function PosterCard({ item, w, selected, rank, fallbackCast }: { item: Ch
           </div>
         )}
         {img && !broken && wide && <img className="pa-blur" src={img} alt="" aria-hidden referrerPolicy="no-referrer" />}
-        {img && !broken && <img className={'fade-img' + (loaded ? ' in' : '') + (wide ? ' pa-wide' : '')} src={img} alt="" loading="lazy" referrerPolicy="no-referrer" onLoad={(e) => { const i = e.currentTarget; setWide(i.naturalWidth > i.naturalHeight * 1.05); setLoaded(true); }} onError={() => { setBroken(true); if (img === item.logo) setLogoBad(true); }} />}
+        {img && !broken && <img className={'fade-img' + (loaded ? ' in' : '') + (wide ? ' pa-wide' : '')} src={img} alt="" loading="lazy" referrerPolicy="no-referrer" onLoad={(e) => { const i = e.currentTarget; if (i.naturalWidth > i.naturalHeight * 1.05) setWideSrc(img); setLoadedSrc(img); }} onError={() => { setBrokenSrc(img); if (img === item.logo) setLogoBad(true); }} />}
         {badges.length > 0 && (
           <span className="pbadges">
             {badges.map((b) => (
