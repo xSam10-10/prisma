@@ -772,7 +772,8 @@ export function Player({ playlist, channel, zapList, allLive, mode, rect, isFav,
       barActions.push({ id: 'up', label: 'Canal anterior', icon: BarIcon.up, onClick: () => zap(-1) });
       barActions.push({ id: 'down', label: 'Próximo canal', icon: BarIcon.down, onClick: () => zap(1) });
     }
-    barActions.push({
+    // TV LG (1.0.9): sem PIP — a TV não dá conta de dois vídeos ao mesmo tempo.
+    if (!IS_WEBOS) barActions.push({
       id: 'pip',
       label: 'Pip',
       icon: BarIcon.pip,
@@ -880,7 +881,9 @@ export function Player({ playlist, channel, zapList, allLive, mode, rect, isFav,
         playsInline
         autoPlay
         style={{ objectFit: S.videoFit }}
-        onClick={() => (full ? (overlayKind === 'controls' ? setOverlay(false) : showOverlay(true)) : onMode('full'))}
+        // TV LG (1.0.9): com o ponteiro do controle, o OK chega como clique. Mexer o controle já
+        // mostra a barra; se o clique alternasse, o OK a fecharia. Na TV ele sempre mostra (Voltar fecha).
+        onClick={() => (full ? (overlayKind === 'controls' && !IS_WEBOS ? setOverlay(false) : showOverlay(true)) : onMode('full'))}
       >
         {extSub && <track key={extSub.url} kind="subtitles" src={extSub.url} label={`Arquivo: ${extSub.name}`} srcLang="pt" default />}
       </video>
@@ -1047,7 +1050,7 @@ export function Player({ playlist, channel, zapList, allLive, mode, rect, isFav,
         </div>
       )}
 
-      {mode !== 'off' && !vod && pips.map((p, i) => (
+      {mode !== 'off' && !vod && !IS_WEBOS && pips.map((p, i) => (
         <PipWindow key={p.id} ch={p} small={!full} style={pipSlotStyle(i, pipBox)} onSwap={() => onSwapPip?.(i)} onClose={() => onPips?.(pips.filter((x) => x.id !== p.id))} />
       ))}
 

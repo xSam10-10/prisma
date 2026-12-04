@@ -1,6 +1,11 @@
 # Novidades do PRISMA
 <!-- A seção da versão atual (a de cima) aparece no aviso de atualização dentro do app. -->
 
+## 1.0.9 — TV LG: ícone no padrão, OK sempre mostra a barra e sem PIP
+- TV LG: o bloco do PRISMA na barra de apps da TV fica preto com o símbolo colorido, como os outros apps (antes aparecia num retângulo verde)
+- TV LG: em tela cheia, o OK sempre mostra a barra do canal, também com o ponteiro do controle na tela (antes o OK podia fechar a barra que o ponteiro tinha aberto)
+- TV LG: o PIP (tela pequena) saiu da barra, pois a TV não dá conta de dois vídeos ao mesmo tempo; Windows e Android continuam com ele
+
 ## 1.0.8 — Revisão geral da navegação (foco na TV LG)
 - Menu do topo: ◀ ▶ não escapam mais para o conteúdo (▶ no Perfil caía num card) e o conteúdo não pula para o menu pelos lados
 - Setas não andam mais na diagonal nem caem em itens escondidos (ex.: ▼ em "Favoritar" no Ao vivo ia para a coluna de categorias)
