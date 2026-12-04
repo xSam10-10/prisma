@@ -143,6 +143,9 @@ export function Player({ playlist, channel, zapList, allLive, mode, rect, isFav,
   const [time, setTime] = useState({ cur: 0, dur: 0, paused: false });
   const lastSave = useRef(0);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const coverRef = useRef<HTMLDivElement>(null);
+  // Capa preta da TV LG: da troca de canal até a 1ª imagem (não volta em travadinhas do sinal).
+  const [cover, setCover] = useState(false);
   const engine = useRef<Engine>();
   const overlayRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<Status>('loading');
@@ -248,6 +251,7 @@ export function Player({ playlist, channel, zapList, allLive, mode, rect, isFav,
     engine.current = new Engine(v, (e) => {
       if (e.type === 'playing') {
         setStatus('playing');
+        setCover(false);
         setReconnecting(0);
         // 15 s tocando sem cair: zera as tentativas (cada nova queda ganha 3 tentativas de novo).
         clearTimeout(stableTimer.current);
@@ -424,6 +428,8 @@ export function Player({ playlist, channel, zapList, allLive, mode, rect, isFav,
       return;
     }
     setStatus('loading');
+    setCover(true);
+    if (coverRef.current) coverRef.current.style.display = 'block';
     setTime({ cur: 0, dur: 0, paused: false });
     engine.current?.play(t.u, channel, vod ? startAt || 0 : 0, t.native);
   }, [channel?.id, srcIdx, attempt, mode === 'off']); // eslint-disable-line react-hooks/exhaustive-deps
@@ -889,6 +895,13 @@ export function Player({ playlist, channel, zapList, allLive, mode, rect, isFav,
       >
         {extSub && <track key={extSub.url} kind="subtitles" src={extSub.url} label={`Arquivo: ${extSub.name}`} srcLang="pt" default />}
       </video>
+
+      {IS_WEBOS && (
+        // TV LG (1.0.12): ao trocar de canal o vídeo nativo da TV ainda mostra por um instante a imagem
+        // do canal anterior. Esta capa preta cobre até a nova imagem chegar (só na troca, não nas travadinhas) (o efeito de tocar já a
+        // liga direto no DOM, antes de o React redesenhar).
+        <div ref={coverRef} aria-hidden="true" style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, background: '#000', pointerEvents: 'none', display: cover && mode !== 'off' ? 'block' : 'none' }} />
+      )}
 
       {status === 'loading' && mode !== 'off' && (
         <div className="gy-12" style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>

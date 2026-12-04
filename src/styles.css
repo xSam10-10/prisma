@@ -1728,3 +1728,6 @@ html.kbd .btn:focus, html.kbd .chip:focus, html.kbd .round:focus, html.kbd .top 
 }
 html.kbd .btn:focus { background: #ffffff; color: #0b0b12; }
 html.kbd .btn.primary:not(:focus) { background: rgba(255, 255, 255, 0.16); color: #f4f4f8; -webkit-box-shadow: none; box-shadow: none; }
+
+/* 1.0.12 — TV LG: o que fica por cima do vídeo nativo também é pintado no vídeo pequeno (Ao vivo). */
+html.lite .player > :not(video) { -webkit-transform: translateZ(0); transform: translateZ(0); }

@@ -1,6 +1,9 @@
 # Novidades do PRISMA
 <!-- A seção da versão atual (a de cima) aparece no aviso de atualização dentro do app. -->
 
+## 1.0.12 — TV LG: troca de canal sem "fantasma"
+- TV LG: ao trocar de canal no vídeo pequeno do Ao vivo, não aparece mais por um instante o contorno da imagem do canal anterior (o quadro fica preto até chegar a nova imagem)
+
 ## 1.0.11 — TV LG: capas, foco visível, vídeo na prévia e grade mais enxuta
 - TV LG: capas do Início, de Filmes e de Séries voltam a aparecer (carregavam mas ficavam invisíveis)
 - Foco mais claro em todas as telas: o botão escolhido fica branco, um pouco maior e com contorno duplo; os outros ficam translúcidos

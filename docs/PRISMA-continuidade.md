@@ -8,7 +8,7 @@ Atualizado em: 07/11/2026 (Fase 1 iniciada)
 
 ---
 
-## 0. ESTADO ATUAL — leia primeiro (04/12/2026 · versão 1.0.11)
+## 0. ESTADO ATUAL — leia primeiro (04/12/2026 · versão 1.0.12)
 
 **O que é:** PRISMA, player de IPTV pessoal do Samuel (lista Goldcard, Xtream em `http://lvbxsmart.xyz` — usuário/senha só com o Samuel, **nunca** gravar credenciais no repositório). Roda em: Windows (Electron), TV LG OLED55B7P (webOS 3.5 / Chrome 38), Android/Google TV (Capacitor), Roku (app básico, 0.30.0) e navegador.
 
@@ -26,7 +26,7 @@ Atualizado em: 07/11/2026 (Fase 1 iniciada)
 
 **Tops (0.18.0):** dados em `prisma-tops.json`, gerado pelo workflow `tops.yml` (4×/dia, `scripts/tops/build-tops.mjs`, secret `TMDB_KEY`) e publicado na Release pré-lançamento `tops`; o app baixa de `releases/download/tops/` (pref `topsFeed` para testes). Ver 10t.
 
-**Histórico de versões:** seções 10b–10bv (0.10.0 → 1.0.11). **Pendências atuais: `docs/PENDENCIAS.md`** (substitui as listas antigas das seções 10g e 11).
+**Histórico de versões:** seções 10b–10bw (0.10.0 → 1.0.12). **Pendências atuais: `docs/PENDENCIAS.md`** (substitui as listas antigas das seções 10g e 11).
 
 **Migração de conta (09/11):** o projeto pode continuar em outra conta do Claude seguindo `docs/MIGRAR-CONTA.md`.
 
@@ -674,6 +674,10 @@ Referência: vídeo enviado pelo usuário (app de IPTV com barra de receptor e P
 - **Player:** no webOS o nativo vem primeiro (o JS disputava a CPU com a tela; nativo toca 1920p).
 - **Início:** abrir nele somava 4–10 s de travadas no 1º minuto; a TV abre no Ao vivo (`App.tsx`), Início continua a um toque. Remover de vez se o Samuel pedir.
 - Medido na B7: Goldcard 31 s; reabrir 16 s; lag no 1º minuto 0,9 s (antes 55 s); Filmes 1ª visita 3,3 s / volta 0,7 s; Séries 1,1 s / 0,45 s; espaço 12 MB. Macaco 6 min / 405 teclas: sem reiniciar, 0 erros, foco nunca perdido.
+
+## 10bw. Versão 1.0.12 — "fantasma" do canal anterior na prévia da LG (04/12)
+- Pedido do Samuel: ao trocar de canal na prévia do Ao vivo, aparecia por uma fração de segundo o retângulo da imagem anterior. O plano de vídeo da TV guarda o último quadro do canal anterior até chegar o novo.
+- `Player.tsx` (só `IS_WEBOS`): capa preta (`coverRef`, estado `cover`) ligada no efeito de tocar — direto no DOM antes de `engine.play` (o React leva ~0,2 s para redesenhar na B7) — e desligada no 1º `playing`. Não volta em `waiting` (travadinhas mostram a imagem parada). `styles.css`: `html.lite .player > :not(video) { translateZ(0) }` também no vídeo pequeno. B7: capa de 289 ms a 956 ms na troca. Samuel conferiu na TV: "Sumiu".
 
 ## 10bv. Versão 1.0.11 — capas, foco, vídeo da prévia e grade na LG (04/12)
 - Capas invisíveis (Início, Filmes, Séries): `liteImages.ts` troca o `src` do TMDB por w342, então comparar `img.getAttribute('src')` com a prop nunca batia; e o `useEffect([img])` que zerava "carregada" corria contra o `onLoad` de imagens em cache. `PosterCard` (`Vod.tsx`) e `WideTile` (`StreamHero.tsx`) guardam o estado por URL (`loadedSrc === img`). B7: 121/121 capas do Início, Filmes 17/17 e Séries 28/28 na tela.
