@@ -678,6 +678,7 @@ Referência: vídeo enviado pelo usuário (app de IPTV com barra de receptor e P
 ## 10bw. Versão 1.0.12 — "fantasma" do canal anterior na prévia da LG (04/12)
 - Pedido do Samuel: ao trocar de canal na prévia do Ao vivo, aparecia por uma fração de segundo o retângulo da imagem anterior. O plano de vídeo da TV guarda o último quadro do canal anterior até chegar o novo.
 - `Player.tsx` (só `IS_WEBOS`): capa preta (`coverRef`, estado `cover`) ligada no efeito de tocar — direto no DOM antes de `engine.play` (o React leva ~0,2 s para redesenhar na B7) — e desligada no 1º `playing`. Não volta em `waiting` (travadinhas mostram a imagem parada). `styles.css`: `html.lite .player > :not(video) { translateZ(0) }` também no vídeo pequeno. B7: capa de 289 ms a 956 ms na troca. Samuel conferiu na TV: "Sumiu".
+- Publicada na Release `v2026.12.04-2336`.
 
 ## 10bv. Versão 1.0.11 — capas, foco, vídeo da prévia e grade na LG (04/12)
 - Capas invisíveis (Início, Filmes, Séries): `liteImages.ts` troca o `src` do TMDB por w342, então comparar `img.getAttribute('src')` com a prop nunca batia; e o `useEffect([img])` que zerava "carregada" corria contra o `onLoad` de imagens em cache. `PosterCard` (`Vod.tsx`) e `WideTile` (`StreamHero.tsx`) guardam o estado por URL (`loadedSrc === img`). B7: 121/121 capas do Início, Filmes 17/17 e Séries 28/28 na tela.
