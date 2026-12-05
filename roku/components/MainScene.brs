@@ -23,12 +23,11 @@ sub init()
 
     m.gold = goldcard()
     m.goldTrying = false
-    if m.gold.user <> "" and m.gold.pass <> "" and Left(m.gold.user, 2) <> "__"
-        m.menu.content = listOf(["Ao vivo", "Filmes", "Séries", "Trocar lista", "Entrar com a Goldcard"])
-    else
-        m.gold = invalid
-        m.menu.content = listOf(["Ao vivo", "Filmes", "Séries", "Trocar lista"])
-    end if
+    if not (m.gold.user <> "" and m.gold.pass <> "" and Left(m.gold.user, 2) <> "__") then m.gold = invalid
+    ' 1.0.13: conteúdo adulto oculto até ligar no menu (o mesmo padrão do app principal).
+    m.adultRx = CreateObject("roRegex", "(adult|\+ ?18|18 ?\+|xxx|er[oó]tic|hot ?club|playboy|sexy|porn|for ?adults|\bhot\b)", "i")
+    m.adult = (CreateObject("roRegistrySection", "prisma").Read("adultOn") = "1")
+    buildMenu()
     m.menu.observeField("itemSelected", "onMenu")
     m.cats.observeField("itemSelected", "onCat")
     m.items.observeField("itemSelected", "onItem")
@@ -220,8 +219,11 @@ sub onLoaded()
         names = []
         if type(data) = "roArray"
             for each c in data
-                m.catList.Push(c)
-                names.Push(sv(c.category_name))
+                cn = sv(c.category_name)
+                if m.adult or not isAdult(cn)
+                    m.catList.Push(c)
+                    names.Push(cn)
+                end if
             end for
         end if
         m.cats.content = listOf(names)
@@ -274,8 +276,70 @@ end sub
 
 ' ------------------------------------------------------------ Seleções
 
+' Menu: Ao vivo, Filmes, Séries, Trocar lista, [Entrar com a Goldcard], Bloqueio adulto.
+sub buildMenu()
+    m.menuNames = ["Ao vivo", "Filmes", "Séries", "Trocar lista"]
+    if m.gold <> invalid then m.menuNames.Push("Entrar com a Goldcard")
+    if m.adult then m.menuNames.Push("Bloqueio adulto: desativado") else m.menuNames.Push("Bloqueio adulto: ativado")
+    m.menu.content = listOf(m.menuNames)
+end sub
+
+' Desativar o bloqueio pergunta antes; ativar é na hora.
+sub askAdult()
+    if m.adult
+        toggleAdult()
+        return
+    end if
+    d = CreateObject("roSGNode", "StandardMessageDialog")
+    d.title = "Bloqueio de conteúdo adulto"
+    d.message = ["Tem certeza que deseja desativar o bloqueio?"]
+    d.buttons = ["Sim, desativar", "Cancelar"]
+    d.observeField("buttonSelected", "onAdultButton")
+    m.top.dialog = d
+end sub
+
+sub onAdultButton()
+    d = m.top.dialog
+    if d = invalid then return
+    yes = (d.buttonSelected = 0)
+    d.close = true
+    if yes then toggleAdult()
+    m.menu.setFocus(true)
+end sub
+
+sub toggleAdult()
+    m.adult = not m.adult
+    reg = CreateObject("roRegistrySection", "prisma")
+    if m.adult then reg.Write("adultOn", "1") else reg.Write("adultOn", "0")
+    reg.Flush()
+    fpos = m.menu.itemFocused
+    buildMenu()
+    m.menu.jumpToItem = fpos
+    ' As categorias já abertas são carregadas de novo ao escolher a seção.
+    m.catList = []
+    m.cats.content = listOf([])
+    m.items.content = listOf([])
+    m.art.uri = ""
+    m.crumb.text = ""
+    if m.adult then say("Bloqueio adulto desativado") else say("Bloqueio adulto ativado: categorias de adulto ocultas")
+end sub
+
+function isAdult(name as string) as boolean
+    return m.adultRx.IsMatch(name)
+end function
+
 sub onMenu()
-    i = m.menu.itemSelected
+    n = m.menuNames[m.menu.itemSelected]
+    if n = invalid then return
+    i = -1
+    if n = "Ao vivo" then i = 0
+    if n = "Filmes" then i = 1
+    if n = "Séries" then i = 2
+    if n = "Entrar com a Goldcard" then i = 4
+    if Left(n, 15) = "Bloqueio adulto"
+        askAdult()
+        return
+    end if
     if i = 0
         m.section = "live"
         m.secName = "Ao vivo"

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Playlist } from '../core/types';
 import { categoriesOf } from '../core/source';
 import {
-  catKey, catsUnlocked, checkPin, freeHours, hasPin, hourLabel, inFreeHours, setFreeHours, hiddenCats, hiddenChannels, lockedCats, lockedIds, onParental, pinChanged, relockCats,
+  adultOn, isAdultName, setAdultOn, catKey, catsUnlocked, checkPin, freeHours, hasPin, hourLabel, inFreeHours, setFreeHours, hiddenCats, hiddenChannels, lockedCats, lockedIds, onParental, pinChanged, relockCats,
   setCatHidden, setCatLocked, setChannelHidden, setLocked, setPin, unlockCats,
 } from '../core/parental';
 import { PinDialog } from './ChannelBar';
@@ -20,7 +20,7 @@ const KINDS: [('live' | 'movie' | 'series'), string][] = [['live', 'Ao vivo'], [
 export function ProtectionPanel({ playlist }: { playlist: Playlist }) {
   const [, tick] = useState(0);
   useEffect(() => onParental(() => tick((x) => x + 1)), []);
-  const [dlg, setDlg] = useState<null | 'create' | 'old' | 'new' | 'open' | 'unlockCh' | 'hours'>(null);
+  const [dlg, setDlg] = useState<null | 'create' | 'old' | 'new' | 'open' | 'unlockCh' | 'hours' | 'adult'>(null);
   // Mudança do horário livre esperando a senha.
   const [pendingHours, setPendingHours] = useState<FreeHours | null>(null);
   const fh = freeHours();
@@ -33,7 +33,9 @@ export function ProtectionPanel({ playlist }: { playlist: Playlist }) {
   const [kind, setKind] = useState<'live' | 'movie' | 'series'>('live');
   const [filter, setFilter] = useState<'all' | 'locked' | 'hidden'>('all');
   const items = playlist.items;
-  const cats = useMemo(() => categoriesOf(items, kind), [items, kind]);
+  const adult = adultOn();
+  // Com o conteúdo adulto desligado, as categorias de adulto também somem desta lista.
+  const cats = useMemo(() => categoriesOf(items, kind).filter((c) => adult || !isAdultName(c.name)), [items, kind, adult]);
   const locked = new Set(lockedCats(items));
   const hidden = new Set(hiddenCats());
   const pin = hasPin();
@@ -43,8 +45,48 @@ export function ProtectionPanel({ playlist }: { playlist: Playlist }) {
   });
   const hch = hiddenChannels();
   const chLocked = lockedIds();
+  // Bloqueio de conteúdo adulto: ativado = categorias de adulto ocultas (padrão).
+  // Desativar pergunta "Tem certeza…" e, se houver senha, pede a senha. Ativar nunca pergunta.
+  const [askAdult, setAskAdult] = useState(false);
+  const toggleAdult = () => {
+    if (adult) {
+      setAdultOn(false);
+      toast('Bloqueio de conteúdo adulto ativado', '🔞');
+    } else setAskAdult(true);
+  };
+  const confirmAdult = () => {
+    setAskAdult(false);
+    if (pin) return setDlg('adult');
+    setAdultOn(true);
+    toast('Bloqueio de conteúdo adulto desativado', '🔓');
+  };
   return (
     <>
+      <div className="prot-card">
+        <div className="prot-txt">
+          <b>Bloqueio de conteúdo adulto · {adult ? 'desativado' : 'ativado'}</b>
+          <span className="muted">
+            {askAdult
+              ? 'Tem certeza que deseja desativar o bloqueio?'
+              : adult
+                ? 'As categorias de adulto aparecem em Ao vivo, Filmes, Séries, Início e na busca.'
+                : `As categorias de adulto estão ocultas em todo o app (Ao vivo, Filmes, Séries, Início e busca). Desative para mostrar${pin ? '; a senha é pedida' : ''}.`}
+          </span>
+        </div>
+        <div className="wrap-row" style={{ display: 'flex', flexWrap: 'wrap' }}>
+          {askAdult ? (
+            <>
+              <button className="btn primary" data-nav="" autoFocus onClick={confirmAdult}>Sim, desativar</button>
+              <button className="btn" data-nav="" onClick={() => setAskAdult(false)}>Cancelar</button>
+            </>
+          ) : (
+            <button className={'chip' + (adult ? '' : ' on')} data-nav="" role="switch" aria-checked={!adult} aria-label={`Bloqueio de conteúdo adulto: ${adult ? 'desativado' : 'ativado'}`} onClick={toggleAdult}>
+              {adult ? 'Desativado' : 'Ativado'}
+            </button>
+          )}
+        </div>
+      </div>
+
       <div className="prot-card">
         <div className="prot-txt">
           <b>Senha de 4 números</b>
@@ -151,9 +193,11 @@ export function ProtectionPanel({ playlist }: { playlist: Playlist }) {
 
       {dlg && (
         <PinDialog
-          title={dlg === 'hours' ? 'Mudar o horário livre' : dlg === 'create' ? 'Criar senha' : dlg === 'old' ? 'Senha atual' : dlg === 'new' ? 'Nova senha' : dlg === 'unlockCh' ? 'Desbloquear canal' : 'Liberar categorias protegidas'}
+          title={dlg === 'adult' ? 'Desativar o bloqueio' : dlg === 'hours' ? 'Mudar o horário livre' : dlg === 'create' ? 'Criar senha' : dlg === 'old' ? 'Senha atual' : dlg === 'new' ? 'Nova senha' : dlg === 'unlockCh' ? 'Desbloquear canal' : 'Liberar categorias protegidas'}
           help={
-            dlg === 'hours'
+            dlg === 'adult'
+              ? 'Digite a senha para desativar o bloqueio de conteúdo adulto.'
+              : dlg === 'hours'
               ? `Digite a senha para salvar: ${pendingHours?.on ? `livre das ${hourLabel(pendingHours.from)} às ${hourLabel(pendingHours.to)}` : 'senha a qualquer hora'}.`
               : dlg === 'create'
               ? 'Escolha 4 números. A senha vale para este aparelho; guarde-a. As categorias de adulto passam a pedir a senha.'
@@ -178,7 +222,11 @@ export function ProtectionPanel({ playlist }: { playlist: Playlist }) {
               return null;
             }
             if (!checkPin(p)) return 'Senha incorreta.';
-            if (dlg === 'hours') {
+            if (dlg === 'adult') {
+              setAdultOn(true);
+              toast('Bloqueio de conteúdo adulto desativado', '🔓');
+              setDlg(null);
+            } else if (dlg === 'hours') {
               if (pendingHours) setFreeHours(pendingHours);
               setPendingHours(null);
               toast('Horário livre salvo', '🕙');

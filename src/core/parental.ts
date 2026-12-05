@@ -65,6 +65,21 @@ export function parentalVersion(): number {
   return ver;
 }
 
+// ---------------------------------------------------------------- Conteúdo adulto (1.0.13)
+// Pedido do Samuel: as categorias de adulto ficam ocultas em todo o app (Ao vivo, Filmes, Séries,
+// Início, busca, seções) até ligar a chave em Ajustes › Proteção. Desligado é o padrão.
+export function adultOn(): boolean {
+  return prefGet<boolean>('adultOn', false) === true;
+}
+export function setAdultOn(on: boolean): void {
+  prefSet('adultOn', on);
+  bumpVer();
+}
+/** Categoria (ou seção) que deve sumir agora por ser de adulto. */
+export function adultHidden(group: string): boolean {
+  return !adultOn() && isAdultName(group);
+}
+
 let catsOpen = false;
 
 // ---------------------------------------------------------------- Horário livre (0.32.0)
@@ -171,9 +186,11 @@ export function applyParental(pl: Playlist): Playlist {
   const hi = new Set(hiddenChannels().map((c) => c.id));
   const lc = new Set(hasPin() && !openNow() ? lockedCats(pl.items) : []);
   closedCount = lc.size;
-  if (!hc.size && !hi.size && !lc.size) return pl;
+  const noAdult = !adultOn();
+  if (!hc.size && !hi.size && !lc.size && !noAdult) return pl;
   const items = pl.items.filter((i) => {
     if (hi.has(i.id)) return false;
+    if (noAdult && isAdultName(i.group)) return false;
     const k = catKey(i.kind, i.group);
     return !hc.has(k) && !lc.has(k);
   });

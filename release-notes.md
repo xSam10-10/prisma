@@ -1,6 +1,11 @@
 # Novidades do PRISMA
 <!-- A seção da versão atual (a de cima) aparece no aviso de atualização dentro do app. -->
 
+## 1.0.13 — Bloqueio de conteúdo adulto
+- Novo em Ajustes › Proteção: **Bloqueio de conteúdo adulto**, ativado por padrão. Ativado, as categorias de adulto (Adultos, +18, XXX, Hot…) somem de Ao vivo, Filmes, Séries, Início, da busca e das seções
+- Ao desativar, o app pergunta "Tem certeza que deseja desativar o bloqueio?" (e pede a senha de Proteção, se houver uma)
+- Roku: item **Bloqueio adulto** no menu, com a mesma pergunta ao desativar
+
 ## 1.0.12 — TV LG: troca de canal sem "fantasma"
 - TV LG: ao trocar de canal no vídeo pequeno do Ao vivo, não aparece mais por um instante o contorno da imagem do canal anterior (o quadro fica preto até chegar a nova imagem)
 

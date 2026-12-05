@@ -1,6 +1,6 @@
 {
   "id": "com.prisma.iptv",
-  "version": "1.0.12",
+  "version": "1.0.13",
   "vendor": "PRISMA",
   "type": "web",
   "main": "index.html",

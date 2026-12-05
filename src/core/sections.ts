@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
 import type { Category, Channel } from './types';
+import { adultHidden } from './parental';
 
 // Seções (agrupadores) da tela Ao vivo.
 //  · nativas: as categorias que vieram na lista (id = nome da categoria);
@@ -39,7 +40,8 @@ export function orderedSections(native: Category[], data: SectionsData, live: Ch
   const extra = (id: string) => (data.members[id] ?? []).filter((x) => liveIds.has(x));
   const all: Omit<SectionView, 'priority'>[] = [
     ...native.map((c) => ({ id: c.id, name: c.name, count: c.count + extra(c.id).filter((x) => !live.some((l) => l.id === x && l.group === c.id)).length, custom: false })),
-    ...data.custom.map((c) => ({ id: c.id, name: c.name, count: extra(c.id).length, custom: true })),
+    // Seção criada com nome de adulto some junto com as categorias de adulto (1.0.13).
+    ...data.custom.filter((c) => !adultHidden(c.name)).map((c) => ({ id: c.id, name: c.name, count: extra(c.id).length, custom: true })),
   ];
   // Prioridade: a ordem salva; o que não estiver nela vem depois, na ordem da lista.
   const pos = new Map(data.order.map((id, i) => [id, i]));

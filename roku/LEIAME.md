@@ -24,6 +24,11 @@ de desenvolvedor).
 - **◀ ▶** trocam entre menu, categorias e lista · **OK** abre · **Voltar** volta.
 - No vídeo: **Voltar** sai; os botões de play/pausa e avanço do controle funcionam.
 
+## Bloqueio de conteúdo adulto
+- Vem **ativado**: as categorias de adulto (Adultos, +18, XXX, Hot…) não aparecem.
+- No menu, **Bloqueio adulto** liga e desliga. Ao desativar, o Roku pergunta
+  "Tem certeza que deseja desativar o bloqueio?".
+
 ## Limitações desta versão
 - Sem guia de programação, favoritos, Jogos e o visual dos streamings do app principal.
 - Áudio e legenda: pelo menu ✱ do Roku durante o vídeo (quando o arquivo traz várias trilhas).

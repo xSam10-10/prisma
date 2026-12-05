@@ -1,4 +1,5 @@
 import { ProtectionPanel } from './Protection';
+import { adultOn } from '../core/parental';
 import { SubscriptionCard } from './Subscription';
 import { CloudRows } from "./CloudSync";
 import { forgetSource, savedSources, sourceKey } from '../core/sources';
@@ -512,7 +513,8 @@ function Services() {
         {state === 'ok' && <span style={{ color: T.primary, fontWeight: 700, fontSize: 15 }}>✓ TMDB ligado: capas, trailers e Top 10 ativados.</span>}
         {state === 'bad' && <span style={{ color: T.live, fontWeight: 700, fontSize: 15 }}>Chave recusada pelo TMDB (ou sem internet). Confira se é a “Chave da API (v3)”.</span>}
       </div>
-      <TpdbRow mobile={mobile} />
+      {/* 1.0.13: com o conteúdo adulto oculto, o serviço de capas de adulto também some. */}
+      {adultOn() && <TpdbRow mobile={mobile} />}
       <TopsRow mobile={mobile} />
       <div className="opt-row gy-6" style={{ display: 'flex', flexDirection: 'column' }}>
         <span style={{ fontSize: mobile ? 16 : 18, fontWeight: 700 }}>Placar ao vivo</span>
