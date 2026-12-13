@@ -8,7 +8,7 @@ Atualizado em: 07/11/2026 (Fase 1 iniciada)
 
 ---
 
-## 0. ESTADO ATUAL — leia primeiro (05/12/2026 · versão 1.0.13)
+## 0. ESTADO ATUAL — leia primeiro (13/12/2026 · versão 1.0.14)
 
 **O que é:** PRISMA, player de IPTV pessoal do Samuel (lista Goldcard, Xtream em `http://lvbxsmart.xyz` — usuário/senha só com o Samuel, **nunca** gravar credenciais no repositório). Roda em: Windows (Electron), TV LG OLED55B7P (webOS 3.5 / Chrome 38), Android/Google TV (Capacitor), Roku (app básico, 0.30.0) e navegador.
 
@@ -26,7 +26,7 @@ Atualizado em: 07/11/2026 (Fase 1 iniciada)
 
 **Tops (0.18.0):** dados em `prisma-tops.json`, gerado pelo workflow `tops.yml` (4×/dia, `scripts/tops/build-tops.mjs`, secret `TMDB_KEY`) e publicado na Release pré-lançamento `tops`; o app baixa de `releases/download/tops/` (pref `topsFeed` para testes). Ver 10t.
 
-**Histórico de versões:** seções 10b–10bx (0.10.0 → 1.0.13). **Pendências atuais: `docs/PENDENCIAS.md`** (substitui as listas antigas das seções 10g e 11).
+**Histórico de versões:** seções 10b–10by (0.10.0 → 1.0.14). **Pendências atuais: `docs/PENDENCIAS.md`** (substitui as listas antigas das seções 10g e 11).
 
 **Migração de conta (09/11):** o projeto pode continuar em outra conta do Claude seguindo `docs/MIGRAR-CONTA.md`.
 
@@ -674,6 +674,15 @@ Referência: vídeo enviado pelo usuário (app de IPTV com barra de receptor e P
 - **Player:** no webOS o nativo vem primeiro (o JS disputava a CPU com a tela; nativo toca 1920p).
 - **Início:** abrir nele somava 4–10 s de travadas no 1º minuto; a TV abre no Ao vivo (`App.tsx`), Início continua a um toque. Remover de vez se o Samuel pedir.
 - Medido na B7: Goldcard 31 s; reabrir 16 s; lag no 1º minuto 0,9 s (antes 55 s); Filmes 1ª visita 3,3 s / volta 0,7 s; Séries 1,1 s / 0,45 s; espaço 12 MB. Macaco 6 min / 405 teclas: sem reiniciar, 0 erros, foco nunca perdido.
+
+## 10by. Versão 1.0.14 — Big Picture no Windows (13/12)
+- Pedido do Samuel: versão "Big Picture" no Windows com a Steam (ou o Hydra Launcher) como referência. O acesso à tela do computador estava desconectado: feito pelo padrão conhecido do Big Picture da Steam.
+- `src/core/bigpicture.ts`: `CAN_BIG_PICTURE` (Electron com `prismaDesktop`, ou `vite` em DEV), `setBigPicture` (classe `html.bigpic` + `kbd`, tela cheia pela ponte `setFullScreen`; no navegador, Fullscreen API), `useBigPicture`, "abrir em Big Picture" em `localStorage` `prisma.bigPicture.start` (só o aparelho), `quitApp`, `installBigPicture` (sair da tela cheia — F11/Shift+Esc — sai do Big Picture).
+- `desktop/main.mjs` + `preload.cjs`: `win:fullscreen` (pedir e avisar), `win:quit`.
+- `src/ui/gamepad.ts`: lê os controles (mapeamento "standard") a cada 16 ms com `setInterval` (`requestAnimationFrame` parava quando a janela não desenhava) e manda teclas sintéticas com `keyCode` (setas, Enter, Esc, PageUp/PageDown, PLAY_PAUSE). Enter sintético não clica sozinho: `sendKey` chama `click()` em botões se ninguém deu `preventDefault`. Repetição: 380 ms e depois 95 ms. ☰ (9, 8 ou 16): menu; fora do Big Picture, entra nele.
+- `src/ui/BigPicture.tsx`: `BigPictureFooter` (relógio, controle conectado, dicas com símbolos) e `BigPictureMenu` (`data-nav-scope`, `pushBack`). `App.tsx`: no Big Picture a interface é sempre a de TV, com `bottom + 40` para o rodapé; `setPadActions` (abas com LB/RB, Y busca); botão 🎮 no `TopBar`. `Settings.tsx` (Tela): `BigPictureRows`. CSS: `.bp-*` e `html.bigpic`.
+- Conferido: navegador com controle simulado (☰ entra/abre o menu, ▼ + A abre Filmes, RB/LB trocam de aba, Y busca, "Sair do Big Picture"); Electron de verdade (pasta de dados separada, apontado para o `vite`): 1920×1080 em escala 1,5, sair da tela cheia sai do Big Picture, `quit` fecha. Não testado com controle físico.
+- Para testar o Electron com o PRISMA instalado aberto: `npx electron . --user-data-dir=<pasta>`; ele usa a mesma porta 47815 do instalado e pode abrir o pacote dele.
 
 ## 10bx. Versão 1.0.13 — bloqueio de conteúdo adulto em todas as versões (05/12)
 - Pedido do Samuel: categorias de adulto ocultas em todo o app até desativar em Ajustes; ao desativar, a mensagem "Tem certeza que deseja desativar o bloqueio?".

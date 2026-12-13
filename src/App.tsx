@@ -32,6 +32,9 @@ import { EMPTY_SECTIONS, SectionsContext, type SectionsData } from './core/secti
 import { Player, type PlayerMode } from './screens/Player';
 import { Ambient, Brand, Icon, Symbol } from './ui/bits';
 import { focusEl, pushBack } from './ui/nav';
+import { CAN_BIG_PICTURE, setBigPicture, useBigPicture } from './core/bigpicture';
+import { setPadActions } from './ui/gamepad';
+import { BigPictureFooter, BigPictureMenu, type BpItem } from './ui/BigPicture';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { loadHls } from './core/engine';
 
@@ -61,7 +64,10 @@ export function App() {
     });
   }, []);
   const settingsApi = useMemo(() => ({ settings, update: updateSettings }), [settings, updateSettings]);
-  const L = useViewportLayout(settings);
+  // Big Picture (1.0.14): sempre a interface de TV, com espaço embaixo para a faixa de botões.
+  const bp = useBigPicture();
+  const L0 = useViewportLayout(bp ? { ...settings, layoutForm: 'tv' } : settings);
+  const L = useMemo<Layout>(() => (bp && L0.form === 'tv' ? { ...L0, bottom: L0.bottom + 40 } : L0), [L0, bp]);
   const scale = L.scale;
   const mobileForm = L.form === 'mobile';
   // Estrutura (A = Menu Horizontal, C = Menu Vertical) e tema. No celular é sempre a A.
@@ -570,6 +576,30 @@ export function App() {
     );
   }
 
+  // Big Picture: menu ☰ e botões do controle (LB/RB trocam de aba, Y busca, ☰ abre o menu).
+  const [bpMenu, setBpMenu] = useState(false);
+  useEffect(() => {
+    if (!bp) setBpMenu(false);
+  }, [bp]);
+  const bpTab = useRef(tab);
+  bpTab.current = tab;
+  useEffect(() => {
+    if (!CAN_BIG_PICTURE) return;
+    setPadActions({
+      menu: () => (bp ? setBpMenu((m) => !m) : setBigPicture(true)),
+      tab: (delta) => {
+        const ids = TABS.map(([id]) => id);
+        const i = ids.indexOf(bpTab.current);
+        // Fora das abas (Buscar, Ajustes…): RB vai para a primeira, LB para a última.
+        const base = i < 0 ? (delta > 0 ? -1 : 0) : i;
+        setTab(ids[(base + delta + ids.length) % ids.length]);
+      },
+      search: () => setTab('busca'),
+    });
+    return () => setPadActions(null);
+  }, [bp]);
+  const bpItems: BpItem[] = [...TABS.map(([id, label]) => ({ id, label, icon: TAB_ICON[id] })), { id: 'busca', label: 'Buscar', icon: '⌕' }, { id: 'lista', label: 'Minha lista', icon: '❏' }, { id: 'ajustes', label: 'Ajustes', icon: '⚙' }];
+
   return (
     <SettingsContext.Provider value={settingsApi}>
     <SectionsContext.Provider value={sectionsApi}>
@@ -614,6 +644,19 @@ export function App() {
           </ErrorBoundary>
         )}
         {phase === 'app' && mode === 'full' && <ScoreBug />}
+        {bp && phase === 'app' && <BigPictureFooter L={L} onMenu={() => setBpMenu(true)} onSearch={() => setTab('busca')} />}
+        {bp && bpMenu && (
+          <BigPictureMenu
+            items={bpItems}
+            current={tab}
+            onClose={() => setBpMenu(false)}
+            onPick={(id) => {
+              setBpMenu(false);
+              if (mode === 'full') onPlayerMode('preview');
+              setTab(id as Tab);
+            }}
+          />
+        )}
         {goal && (
           <div className="toast gy-10" style={{ right: L.px, top: 24 + L.safeY, display: 'flex', flexDirection: 'column' }} role="alert">
             <span className="badge-live" style={{ alignSelf: 'flex-start' }}>Meu time</span>
@@ -692,6 +735,7 @@ export function App() {
 }
 
 function TopBar({ tab, onTab, L }: { tab: Tab; onTab: (t: Tab) => void; L: Layout }) {
+  const bp = useBigPicture();
   // No Início, no alto da página o menu fica transparente sobre a arte; ao rolar, ganha o vidro e fica mais compacto.
   const scrolled = useHomeScrolled();
   const cls = tab === 'inicio' ? (scrolled ? ' scrolled' : ' at-top') : '';
@@ -708,6 +752,9 @@ function TopBar({ tab, onTab, L }: { tab: Tab; onTab: (t: Tab) => void; L: Layou
         ))}
       </nav>
       <div style={{ flexGrow: 1 }} />
+      {CAN_BIG_PICTURE && !bp && (
+        <button className="round" data-nav="" aria-label="Big Picture (tela cheia para controle)" title="Big Picture" onClick={() => setBigPicture(true)}>{Icon.gamepad}</button>
+      )}
       <button className={'round' + (tab === 'busca' ? ' on' : '')} data-nav="" aria-label="Buscar" onClick={() => onTab('busca')}>{Icon.search}</button>
       <button className={'round' + (tab === 'lista' ? ' on' : '')} data-nav="" aria-label="Minha lista" onClick={() => onTab('lista')}>{Icon.bookmark}</button>
       <ProfileButton onClick={() => onTab('ajustes')} />

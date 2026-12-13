@@ -1,6 +1,8 @@
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { installNavigation } from './ui/nav';
+import { installGamepad } from './ui/gamepad';
+import { installBigPicture } from './core/bigpicture';
 import { LITE } from './core/platform';
 import { cloudPullOnStart } from './core/cloud';
 import { installLiteImages } from './ui/liteImages';
@@ -34,5 +36,8 @@ if (LITE) {
 }
 
 installNavigation();
+// Big Picture e controle de videogame (1.0.14): só fazem algo no Windows / computador.
+installGamepad();
+installBigPicture();
 // Nuvem (0.30.0): antes de abrir, traz o que mudou nos outros aparelhos (no máximo 3,5 s).
 cloudPullOnStart(3500).then(() => createRoot(document.getElementById('root')!).render(<App />));

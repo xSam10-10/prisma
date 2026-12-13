@@ -72,6 +72,10 @@ async function createWindow() {
     }
   });
 
+  // Big Picture (1.0.14): a tela pede tela cheia e fica sabendo quando ela muda (F11, Shift+Esc).
+  win.on('enter-full-screen', () => win.webContents.send('win:fullscreen', true));
+  win.on('leave-full-screen', () => win.webContents.send('win:fullscreen', false));
+
   // Links externos abrem no navegador, não dentro do app.
   win.webContents.setWindowOpenHandler(({ url }) => {
     shell.openExternal(url);
@@ -103,6 +107,11 @@ function checkUpdates() {
   autoUpdater.on('error', (e) => send({ type: 'error', message: String((e && e.message) || e).slice(0, 200) }));
   autoUpdater.on('download-progress', (p) => send({ type: 'progress', percent: Math.round(p.percent) }));
   autoUpdater.on('update-downloaded', (info) => send({ type: 'ready', version: info.version }));
+  ipcMain.handle('win:fullscreen', (_e, on) => {
+    if (win && !win.isDestroyed()) win.setFullScreen(!!on);
+    return win ? win.isFullScreen() : false;
+  });
+  ipcMain.handle('win:quit', () => app.quit());
   ipcMain.handle('upd:check', async () => {
     if (!app.isPackaged) return null;
     const r = await autoUpdater.checkForUpdates();

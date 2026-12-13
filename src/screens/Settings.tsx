@@ -1,4 +1,5 @@
 import { ProtectionPanel } from './Protection';
+import { CAN_BIG_PICTURE, setBigPicture, setStartInBigPicture, startInBigPicture, useBigPicture } from '../core/bigpicture';
 import { adultOn } from '../core/parental';
 import { SubscriptionCard } from './Subscription';
 import { CloudRows } from "./CloudSync";
@@ -77,6 +78,37 @@ function Choice<V>({ label, help, value, options, onChange, disabled }: { label:
         <span className="arrow" aria-hidden="true">›</span>
       </button>
     </div>
+  );
+}
+
+/** Ajustes › Tela: Big Picture (1.0.14, só no Windows/computador). */
+function BigPictureRows() {
+  const L = useLayout();
+  const mobile = L.form === 'mobile';
+  const bp = useBigPicture();
+  const [start, setStart] = useState(startInBigPicture);
+  return (
+    <>
+      <div className="opt-row" style={{ display: 'flex', alignItems: mobile ? 'stretch' : 'center', flexDirection: mobile ? 'column' : 'row' }}>
+        <div className="gy-4" style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, minWidth: 0, marginRight: mobile ? 0 : 20, marginBottom: mobile ? 10 : 0 }}>
+          <span style={{ fontSize: mobile ? 16 : 18, fontWeight: 700 }}>Big Picture</span>
+          <span className="muted" style={{ fontSize: mobile ? 14 : 15, lineHeight: 1.35 }}>
+            Tela cheia com letras grandes para ver de longe e usar o controle do videogame (Xbox, PlayStation…), como o Big Picture da Steam. ☰ no controle abre o menu; “Sair do Big Picture” fica nele. F11 também sai.
+          </span>
+        </div>
+        <button className="btn primary" data-nav="" onClick={() => setBigPicture(!bp)}>{bp ? 'Sair do Big Picture' : '🎮 Entrar no Big Picture'}</button>
+      </div>
+      <Choice
+        label="Abrir o PRISMA em Big Picture"
+        help="Vale só para este computador."
+        value={start}
+        options={[{ v: false, label: 'Não' }, { v: true, label: 'Sim' }]}
+        onChange={(v) => {
+          setStart(v);
+          setStartInBigPicture(v);
+        }}
+      />
+    </>
   );
 }
 
@@ -165,6 +197,7 @@ export function Settings({
           options={[0, 0.025, 0.05, 0.075].map((v) => ({ v, label: v === 0 ? 'Nenhuma' : `${(v * 100).toLocaleString('pt-BR')}%` }))}
           onChange={set('safeMargin')}
         />
+        {CAN_BIG_PICTURE && <BigPictureRows />}
       </>
     );
   } else if (sec === 'player') {

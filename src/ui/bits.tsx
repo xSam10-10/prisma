@@ -147,6 +147,14 @@ export function Ambient({ variant = 'live' }: { variant?: 'live' | 'home' | 'sof
 }
 
 export const Icon = {
+  gamepad: (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M7 7h10a5 5 0 0 1 4.6 7l-1 2.4a2.4 2.4 0 0 1-4 .6L14.8 15H9.2l-1.8 2a2.4 2.4 0 0 1-4-.6l-1-2.4A5 5 0 0 1 7 7z" />
+      <path d="M7.5 10v3M6 11.5h3" />
+      <circle cx="16" cy="10.5" r=".6" fill="currentColor" />
+      <circle cx="17.5" cy="12.5" r=".6" fill="currentColor" />
+    </svg>
+  ),
   search: (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
       <circle cx="11" cy="11" r="7" />

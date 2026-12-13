@@ -1,6 +1,12 @@
 # Novidades do PRISMA
 <!-- A seção da versão atual (a de cima) aparece no aviso de atualização dentro do app. -->
 
+## 1.0.14 — Windows: modo Big Picture
+- Novo no Windows: **Big Picture**, no estilo do Big Picture da Steam. Tela cheia, letras grandes para ver de longe, fundo escuro azulado e foco bem visível
+- Funciona com controle de videogame (Xbox, PlayStation…): direcional/analógico anda, A escolhe, B volta, Y busca, LB/RB trocam de aba (no vídeo, trocam de canal), X pausa o vídeo e ☰ abre o menu
+- Rodapé com relógio e os botões do controle; menu lateral (☰) com as abas, Ajustes, "Sair do Big Picture" e "Fechar o PRISMA"
+- Entrar: botão 🎮 no topo, Ajustes › Tela ou ☰ no controle. Em Ajustes › Tela dá para abrir o PRISMA sempre em Big Picture. F11 também sai
+
 ## 1.0.13 — Bloqueio de conteúdo adulto
 - Novo em Ajustes › Proteção: **Bloqueio de conteúdo adulto**, ativado por padrão. Ativado, as categorias de adulto (Adultos, +18, XXX, Hot…) somem de Ao vivo, Filmes, Séries, Início, da busca e das seções
 - Ao desativar, o app pergunta "Tem certeza que deseja desativar o bloqueio?" (e pede a senha de Proteção, se houver uma)

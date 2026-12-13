@@ -1731,3 +1731,46 @@ html.kbd .btn.primary:not(:focus) { background: rgba(255, 255, 255, 0.16); color
 
 /* 1.0.12 — TV LG: o que fica por cima do vídeo nativo também é pintado no vídeo pequeno (Ao vivo). */
 html.lite .player > :not(video) { -webkit-transform: translateZ(0); transform: translateZ(0); }
+
+/* ===== Big Picture (1.0.14, Windows): visual no estilo do Big Picture da Steam ===== */
+html.bigpic .stage { background: radial-gradient(ellipse 90% 70% at 18% -10%, #23364d 0%, #121a24 48%, #0a0e14 100%); }
+/* Controle/teclado em uso: some a seta do mouse (volta ao mexer o mouse). */
+html.bigpic.kbd, html.bigpic.kbd * { cursor: none !important; }
+html.bigpic.kbd .btn:focus, html.bigpic.kbd .chip:focus, html.bigpic.kbd .round:focus, html.bigpic.kbd .top button:focus, html.bigpic.kbd .choice:focus {
+  box-shadow: 0 0 0 3px #0b0b12, 0 0 0 6px #ffffff, 0 0 26px 6px rgba(26, 159, 255, 0.55);
+}
+/* Rodapé: relógio à esquerda, botões do controle à direita (como a Steam). */
+.bp-foot {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 52px; z-index: 45; display: flex; align-items: center;
+  box-sizing: content-box; background: linear-gradient(180deg, rgba(10, 14, 20, 0) 0%, rgba(10, 14, 20, 0.92) 38%);
+  color: #dfe3e8; font-size: 16px; pointer-events: none;
+}
+.bp-clock { font-size: 20px; font-weight: 700; letter-spacing: 0.5px; margin-right: 18px; color: #fff; }
+.bp-pad { font-size: 14px; color: #8b97a6; }
+.bp-hint { display: inline-flex; align-items: center; margin-left: 22px; color: #dfe3e8; font-size: 15px; font-weight: 600; background: none; border: 0; padding: 0; pointer-events: auto; }
+button.bp-hint { cursor: pointer; }
+.bp-hint > span:last-child { margin-left: 8px; }
+.bp-glyph {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; border-radius: 13px;
+  background: #dfe3e8; color: #0e141b; font-size: 13px; font-weight: 800; margin-left: 4px; box-sizing: border-box;
+}
+.bp-glyph.wide { padding: 0 9px; font-size: 12px; }
+/* Menu ☰ (lado esquerdo), como o menu da Steam. */
+.bp-menu-wrap { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 95; display: flex; }
+.bp-menu {
+  width: 360px; height: 100%; box-sizing: border-box; padding: 34px 0 24px; display: flex; flex-direction: column;
+  background: linear-gradient(180deg, #171d25 0%, #0e141b 100%); box-shadow: 18px 0 60px rgba(0, 0, 0, 0.6);
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+}
+.bp-menu-brand { padding: 0 30px 26px; }
+.bp-item {
+  display: flex; align-items: center; height: 54px; padding: 0 30px; border: 0; background: none; color: #c7d0da;
+  font-size: 21px; font-weight: 600; text-align: left; position: relative; cursor: pointer; flex-shrink: 0;
+}
+.bp-item .bp-ic { width: 34px; font-size: 20px; text-align: center; margin-right: 16px; color: #8b97a6; }
+.bp-item.on { color: #fff; }
+.bp-item.on::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 4px; border-radius: 0 3px 3px 0; background: #1a9fff; }
+.bp-item:hover, .bp-item:focus { outline: none; background: linear-gradient(90deg, #e9eef3, #c9d3de); color: #0e141b; }
+.bp-item:hover .bp-ic, .bp-item:focus .bp-ic { color: #0e141b; }
+.bp-sep { height: 1px; margin: 10px 30px; background: rgba(255, 255, 255, 0.1); flex-shrink: 0; }
+.bp-menu-dim { flex-grow: 1; background: rgba(0, 0, 0, 0.55); }
