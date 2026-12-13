@@ -683,6 +683,7 @@ Referência: vídeo enviado pelo usuário (app de IPTV com barra de receptor e P
 - `src/ui/BigPicture.tsx`: `BigPictureFooter` (relógio, controle conectado, dicas com símbolos) e `BigPictureMenu` (`data-nav-scope`, `pushBack`). `App.tsx`: no Big Picture a interface é sempre a de TV, com `bottom + 40` para o rodapé; `setPadActions` (abas com LB/RB, Y busca); botão 🎮 no `TopBar`. `Settings.tsx` (Tela): `BigPictureRows`. CSS: `.bp-*` e `html.bigpic`.
 - Conferido: navegador com controle simulado (☰ entra/abre o menu, ▼ + A abre Filmes, RB/LB trocam de aba, Y busca, "Sair do Big Picture"); Electron de verdade (pasta de dados separada, apontado para o `vite`): 1920×1080 em escala 1,5, sair da tela cheia sai do Big Picture, `quit` fecha. Não testado com controle físico.
 - Para testar o Electron com o PRISMA instalado aberto: `npx electron . --user-data-dir=<pasta>`; ele usa a mesma porta 47815 do instalado e pode abrir o pacote dele.
+- Publicada na Release `v2026.12.13-1752`.
 
 ## 10bx. Versão 1.0.13 — bloqueio de conteúdo adulto em todas as versões (05/12)
 - Pedido do Samuel: categorias de adulto ocultas em todo o app até desativar em Ajustes; ao desativar, a mensagem "Tem certeza que deseja desativar o bloqueio?".
